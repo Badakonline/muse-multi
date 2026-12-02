@@ -941,7 +941,7 @@ private fun AccountProfileCard(
 
                         Text(
                             text = if (account.usageQuota == null) {
-                                "muse.ai • ${account.lastOpenedText} • Buka Usage utk sync"
+                                "muse.ai • ${account.lastOpenedText} • Buka akun utk auto-sync"
                             } else {
                                 "muse.ai • ${account.lastOpenedText}"
                             },

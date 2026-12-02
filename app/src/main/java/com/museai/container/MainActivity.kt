@@ -142,8 +142,15 @@ class MainActivity : ComponentActivity() {
                                 context = context,
                                 account = account,
                                 onProgressChanged = onProgressChanged,
-                                onUsageCaptured = { captured ->
-                                    handleUsageCaptured(account.id, captured, showToast = true)
+                                onUsageCaptured = { captured, isManual ->
+                                    handleUsageCaptured(account.id, captured, showToast = isManual)
+                                },
+                                onUsageSyncFailed = {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Pastikan akun sudah login di muse.ai untuk sync kuota.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 },
                                 onShowFileChooser = ::launchFileChooser
                             ).also {
@@ -153,15 +160,7 @@ class MainActivity : ComponentActivity() {
                         onBackToAccounts = { returnToHome() },
                         onSwitchAccount = { nextAccount -> openAccount(nextAccount) },
                         onSyncUsage = { webView ->
-                            webViewManager.scanUsageNow(webView) { found ->
-                                if (!found) {
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        "Buka menu ≡ → General → Usage di Muse untuk sync kuota.",
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
+                            webViewManager.scanUsageNow(webView)
                         }
                     )
                 }
@@ -390,7 +389,7 @@ class MainActivity : ComponentActivity() {
         accounts = updated
         accountRepository.saveAccounts(updated)
 
-        if (showToast && valuesChanged) {
+        if (showToast) {
             val parts = buildList {
                 normalized.weeklyUsedPercent?.let { add("Weekly $it%") }
                 normalized.additionalUsedPercent?.let { add("Extra $it%") }

@@ -930,7 +930,7 @@ private fun AccountQuotaSummaryCard(
 
             if (syncedAccounts.isEmpty()) {
                 Text(
-                    text = "Belum ada kuota tersinkron. Buka akun lalu masuk ke menu General → Usage di muse.ai untuk merekam sisa Weekly & Additional tokens secara otomatis.",
+                    text = "Belum ada kuota tersinkron. Buka akun yang sudah login di muse.ai — kuota Weekly & Additional tokens akan terbaca otomatis di latar belakang.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MuseColors.TextSecondary
                 )
