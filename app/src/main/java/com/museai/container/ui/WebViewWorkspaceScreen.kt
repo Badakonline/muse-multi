@@ -77,6 +77,7 @@ private const val DEFAULT_Y_FRACTION = 0.02f
 fun WebViewWorkspaceScreen(
     activeAccount: MuseAccount,
     allAccounts: List<MuseAccount>,
+    renderEpoch: Int,
     webViewFactory: (Context, MuseAccount, (Int) -> Unit) -> WebView,
     onBackToAccounts: () -> Unit,
     onSwitchAccount: (MuseAccount) -> Unit,
@@ -119,14 +120,14 @@ fun WebViewWorkspaceScreen(
             .background(MuseColors.ObsidianBg)
             .statusBarsPadding()
     ) {
-        key(activeAccount.id) {
+        key(activeAccount.id, renderEpoch) {
             AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     webViewFactory(ctx, activeAccount) { newProgress ->
                         loadProgress = newProgress
                     }.apply {
-                        if (url.isNullOrBlank()) {
+                        if (url.isNullOrBlank() || url == "about:blank") {
                             loadUrl(activeAccount.targetUrl)
                         }
                         currentWebView = this
@@ -134,6 +135,8 @@ fun WebViewWorkspaceScreen(
                 },
                 update = { webView ->
                     currentWebView = webView
+                    webView.resumeTimers()
+                    webView.onResume()
                 },
                 onRelease = { webView ->
                     webView.onPause()

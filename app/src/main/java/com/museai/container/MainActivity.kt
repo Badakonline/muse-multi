@@ -15,6 +15,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.view.WindowCompat
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
     private var dailyActivity by mutableStateOf<List<DailyActivityPoint>>(emptyList())
     private var cookieAccountIds by mutableStateOf<Set<String>>(emptySet())
     private var warmAccountIds by mutableStateOf<Set<String>>(emptySet())
+    private var webViewRenderEpoch by mutableIntStateOf(0)
     private var sessionStartElapsedMs: Long = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -137,6 +139,7 @@ class MainActivity : ComponentActivity() {
                     WebViewWorkspaceScreen(
                         activeAccount = activeAccount,
                         allAccounts = accounts,
+                        renderEpoch = webViewRenderEpoch,
                         webViewFactory = { context, account, onProgressChanged ->
                             webViewManager.getOrCreateWebView(
                                 context = context,
@@ -151,6 +154,12 @@ class MainActivity : ComponentActivity() {
                                         "Pastikan akun sudah login di muse.ai untuk sync kuota.",
                                         Toast.LENGTH_SHORT
                                     ).show()
+                                },
+                                onRendererGone = {
+                                    warmAccountIds = webViewManager.warmAccountIds
+                                    if (activeAccountId == account.id) {
+                                        webViewRenderEpoch++
+                                    }
                                 },
                                 onShowFileChooser = ::launchFileChooser
                             ).also {
@@ -170,10 +179,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (activeAccountId != null) {
+        val currentId = activeAccountId
+        if (currentId != null) {
             if (sessionStartElapsedMs == 0L) {
                 sessionStartElapsedMs = SystemClock.elapsedRealtime()
             }
+            webViewManager.resumeActiveWebView(currentId)
         } else {
             refreshTelemetry(probeNetwork = false, checkCookies = true)
         }
