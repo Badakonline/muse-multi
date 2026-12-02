@@ -27,6 +27,7 @@ import com.museai.container.ui.DailyActivityPoint
 import com.museai.container.ui.HomeTab
 import com.museai.container.ui.HomeTelemetry
 import com.museai.container.ui.MuseAccount
+import com.museai.container.ui.MuseUsageQuota
 import com.museai.container.ui.MuseVaultTheme
 import com.museai.container.ui.WebViewWorkspaceScreen
 import kotlinx.coroutines.Dispatchers
@@ -141,13 +142,27 @@ class MainActivity : ComponentActivity() {
                                 context = context,
                                 account = account,
                                 onProgressChanged = onProgressChanged,
+                                onUsageCaptured = { captured ->
+                                    handleUsageCaptured(account.id, captured, showToast = true)
+                                },
                                 onShowFileChooser = ::launchFileChooser
                             ).also {
                                 warmAccountIds = webViewManager.warmAccountIds
                             }
                         },
                         onBackToAccounts = { returnToHome() },
-                        onSwitchAccount = { nextAccount -> openAccount(nextAccount) }
+                        onSwitchAccount = { nextAccount -> openAccount(nextAccount) },
+                        onSyncUsage = { webView ->
+                            webViewManager.scanUsageNow(webView) { found ->
+                                if (!found) {
+                                    Toast.makeText(
+                                        this@MainActivity,
+                                        "Buka menu ≡ → General → Usage di Muse untuk sync kuota.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
                     )
                 }
             }
@@ -341,7 +356,8 @@ class MainActivity : ComponentActivity() {
             if (item.id == account.id) {
                 item.copy(
                     status = AccountStatus.NEW,
-                    lastOpenedText = "Sesi direset"
+                    lastOpenedText = "Sesi direset",
+                    usageQuota = null
                 )
             } else {
                 item
@@ -350,6 +366,42 @@ class MainActivity : ComponentActivity() {
         accounts = updated
         accountRepository.saveAccounts(updated)
         refreshTelemetry(probeNetwork = false, checkCookies = true)
+    }
+
+    private fun handleUsageCaptured(
+        accountId: String,
+        captured: MuseUsageQuota,
+        showToast: Boolean
+    ) {
+        val target = accounts.firstOrNull { it.id == accountId } ?: return
+        val normalized = captured.copy(syncedAtText = accountRepository.formatSyncTimestamp())
+        val previous = target.usageQuota
+        val valuesChanged = previous == null ||
+            previous.planName != normalized.planName ||
+            previous.weeklyUsedPercent != normalized.weeklyUsedPercent ||
+            previous.weeklyResetText != normalized.weeklyResetText ||
+            previous.additionalUsedPercent != normalized.additionalUsedPercent ||
+            previous.additionalLeftText != normalized.additionalLeftText ||
+            previous.additionalPermanent != normalized.additionalPermanent
+
+        val updated = accounts.map { item ->
+            if (item.id == accountId) item.copy(usageQuota = normalized) else item
+        }
+        accounts = updated
+        accountRepository.saveAccounts(updated)
+
+        if (showToast && valuesChanged) {
+            val parts = buildList {
+                normalized.weeklyUsedPercent?.let { add("Weekly $it%") }
+                normalized.additionalUsedPercent?.let { add("Extra $it%") }
+            }.joinToString(" • ")
+            val suffix = if (parts.isNotEmpty()) ": $parts" else ""
+            Toast.makeText(
+                this,
+                "Kuota ${target.label} tersimpan$suffix",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
     }
 
     private fun deleteAccount(account: MuseAccount) {

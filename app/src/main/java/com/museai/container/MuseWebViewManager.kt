@@ -9,6 +9,7 @@ import android.os.Environment
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -23,10 +24,13 @@ import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.museai.container.ui.MuseAccount
+import com.museai.container.ui.MuseUsageQuota
+import org.json.JSONObject
 
 class MuseWebViewManager {
     private val cachedWebViews = mutableMapOf<String, WebView>()
     private val progressCallbacks = mutableMapOf<String, (Int) -> Unit>()
+    private val usageCallbacks = mutableMapOf<String, (MuseUsageQuota) -> Unit>()
 
     val isMultiProfileSupported: Boolean
         get() = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
@@ -55,12 +59,14 @@ class MuseWebViewManager {
         context: Context,
         account: MuseAccount,
         onProgressChanged: (Int) -> Unit,
+        onUsageCaptured: (MuseUsageQuota) -> Unit,
         onShowFileChooser: (
             filePathCallback: ValueCallback<Array<Uri>>,
             fileChooserParams: WebChromeClient.FileChooserParams
         ) -> Boolean
     ): WebView {
         progressCallbacks[account.id] = onProgressChanged
+        usageCallbacks[account.id] = onUsageCaptured
         pauseOtherWebViews(exceptId = account.id)
 
         cachedWebViews[account.id]?.let { existing ->
@@ -106,6 +112,8 @@ class MuseWebViewManager {
                 }
             }
 
+            addJavascriptInterface(MuseUsageBridge(account.id), "MuseContainerBridge")
+
             webViewClient = object : WebViewClient() {
                 override fun shouldOverrideUrlLoading(
                     view: WebView?,
@@ -120,6 +128,13 @@ class MuseWebViewManager {
                         context.startActivity(Intent(Intent.ACTION_VIEW, uri))
                     }
                     return true
+                }
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    super.onPageFinished(view, url)
+                    if (view != null && url?.contains("muse.ai", ignoreCase = true) == true) {
+                        view.evaluateJavascript(USAGE_OBSERVER_JS, null)
+                    }
                 }
             }
 
@@ -248,6 +263,7 @@ class MuseWebViewManager {
 
     fun destroyWebView(profileId: String, clearCache: Boolean = true) {
         progressCallbacks.remove(profileId)
+        usageCallbacks.remove(profileId)
         val webView = cachedWebViews.remove(profileId) ?: return
         (webView.parent as? ViewGroup)?.removeView(webView)
         webView.stopLoading()
@@ -283,5 +299,165 @@ class MuseWebViewManager {
     fun destroyAll() {
         val keys = cachedWebViews.keys.toList()
         keys.forEach { destroyWebView(it, clearCache = false) }
+    }
+
+    fun scanUsageNow(webView: WebView, onResult: (Boolean) -> Unit) {
+        webView.evaluateJavascript(USAGE_OBSERVER_JS) {
+            webView.evaluateJavascript("window.__museScanUsageNow ? window.__museScanUsageNow(true) : false") { raw ->
+                onResult(raw == "true")
+            }
+        }
+    }
+
+    private inner class MuseUsageBridge(
+        private val accountId: String
+    ) {
+        @JavascriptInterface
+        fun onUsageParsed(jsonPayload: String) {
+            val parsed = runCatching {
+                val obj = JSONObject(jsonPayload)
+                MuseUsageQuota(
+                    planName = obj.optString("planName", "").trim(),
+                    weeklyUsedPercent = if (obj.has("weeklyUsedPercent") && !obj.isNull("weeklyUsedPercent")) {
+                        obj.optInt("weeklyUsedPercent").coerceIn(0, 100)
+                    } else {
+                        null
+                    },
+                    weeklyResetText = obj.optString("weeklyResetText", "").trim(),
+                    additionalUsedPercent = if (obj.has("additionalUsedPercent") && !obj.isNull("additionalUsedPercent")) {
+                        obj.optInt("additionalUsedPercent").coerceIn(0, 100)
+                    } else {
+                        null
+                    },
+                    additionalLeftText = obj.optString("additionalLeftText", "").trim(),
+                    additionalPermanent = obj.optBoolean("additionalPermanent", false),
+                    syncedAtEpochMs = System.currentTimeMillis()
+                )
+            }.getOrNull() ?: return
+
+            if (parsed.weeklyUsedPercent == null && parsed.additionalUsedPercent == null) return
+
+            val webView = cachedWebViews[accountId]
+            if (webView != null) {
+                webView.post {
+                    usageCallbacks[accountId]?.invoke(parsed)
+                }
+            } else {
+                usageCallbacks[accountId]?.invoke(parsed)
+            }
+        }
+    }
+
+    companion object {
+        private val USAGE_OBSERVER_JS = """
+            (function() {
+              if (!location.hostname || location.hostname.indexOf('muse.ai') === -1) return;
+
+              function extractUsage() {
+                var body = document.body;
+                if (!body) return null;
+                var rawText = body.innerText || '';
+                if (!rawText || (rawText.indexOf('% used') === -1 && rawText.indexOf('Weekly limit') === -1)) {
+                  return null;
+                }
+
+                var lines = rawText.split(/\r?\n/).map(function(s) { return s.trim(); }).filter(Boolean);
+                var usageIdx = -1;
+                for (var i = 0; i < lines.length; i++) {
+                  if (/^usage$/i.test(lines[i])) {
+                    usageIdx = i;
+                    break;
+                  }
+                }
+
+                var slice = usageIdx >= 0 ? lines.slice(usageIdx + 1, usageIdx + 24) : lines;
+                var endIdx = slice.length;
+                for (var j = 0; j < slice.length; j++) {
+                  if (/^(language|appearance|meta account)$/i.test(slice[j])) {
+                    endIdx = j;
+                    break;
+                  }
+                }
+                var block = slice.slice(0, endIdx);
+                var addIdx = -1;
+                for (var k = 0; k < block.length; k++) {
+                  if (/additional\s+tokens/i.test(block[k])) {
+                    addIdx = k;
+                    break;
+                  }
+                }
+
+                var weeklyLines = addIdx >= 0 ? block.slice(0, addIdx) : block;
+                var addLines = addIdx >= 0 ? block.slice(addIdx) : [];
+
+                var weeklyText = weeklyLines.join('\n');
+                var addText = addLines.join('\n');
+
+                var weeklyPctMatch = weeklyText.match(/(\d{1,3})\s*%\s*used/i);
+                var weeklyResetMatch = weeklyText.match(/weekly\s+limit\s+resets?(?:\s+on)?\s+([^\n]+)/i);
+                var planName = '';
+                for (var p = 0; p < weeklyLines.length; p++) {
+                  var line = weeklyLines[p];
+                  if (/%|\bweekly\b|\bupgrade\b|\bnever expires\b/i.test(line)) continue;
+                  if (line.length >= 2 && line.length <= 36) {
+                    planName = line;
+                    break;
+                  }
+                }
+
+                var addPctMatch = addText.match(/(\d{1,3})\s*%\s*used(?:\s*\(([^)]+)\))?/i);
+                var addLeftMatch = addText.match(/\(([^)]*(?:left|tokens)[^)]*)\)/i);
+                var addPermanent = /never\s+expires/i.test(addText);
+
+                var weeklyPct = weeklyPctMatch ? parseInt(weeklyPctMatch[1], 10) : null;
+                var addPct = addPctMatch ? parseInt(addPctMatch[1], 10) : null;
+                if (weeklyPct === null && addPct === null) return null;
+
+                return {
+                  planName: planName,
+                  weeklyUsedPercent: weeklyPct,
+                  weeklyResetText: weeklyResetMatch ? weeklyResetMatch[1].trim() : '',
+                  additionalUsedPercent: addPct,
+                  additionalLeftText: addPctMatch && addPctMatch[2]
+                    ? addPctMatch[2].trim()
+                    : (addLeftMatch ? addLeftMatch[1].trim() : ''),
+                  additionalPermanent: addPermanent
+                };
+              }
+
+              window.__museScanUsageNow = function(force) {
+                try {
+                  var parsed = extractUsage();
+                  if (!parsed) return false;
+                  var key = JSON.stringify(parsed);
+                  if (force || window.__museLastUsagePayload !== key) {
+                    window.__museLastUsagePayload = key;
+                    if (window.MuseContainerBridge && window.MuseContainerBridge.onUsageParsed) {
+                      window.MuseContainerBridge.onUsageParsed(key);
+                    }
+                  }
+                  return true;
+                } catch (e) {
+                  return false;
+                }
+              };
+
+              if (!window.__museUsageObserverInstalled) {
+                window.__museUsageObserverInstalled = true;
+                var timer = null;
+                var observer = new MutationObserver(function() {
+                  if (timer) clearTimeout(timer);
+                  timer = setTimeout(function() {
+                    window.__museScanUsageNow(false);
+                  }, 450);
+                });
+                if (document.body) {
+                  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+                }
+              }
+
+              window.__museScanUsageNow(false);
+            })();
+        """.trimIndent()
     }
 }

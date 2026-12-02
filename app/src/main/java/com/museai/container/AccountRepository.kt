@@ -5,6 +5,7 @@ import com.museai.container.ui.AccentPreset
 import com.museai.container.ui.AccountStatus
 import com.museai.container.ui.DailyActivityPoint
 import com.museai.container.ui.MuseAccount
+import com.museai.container.ui.MuseUsageQuota
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
@@ -50,7 +51,27 @@ class AccountRepository(context: Context) {
                             targetUrl = obj.optString("targetUrl", MuseAccount.MUSE_BASE_URL),
                             openCount = obj.optInt("openCount", 0),
                             totalSessionSeconds = obj.optLong("totalSessionSeconds", 0L),
-                            lastOpenedEpochMs = obj.optLong("lastOpenedEpochMs", 0L)
+                            lastOpenedEpochMs = obj.optLong("lastOpenedEpochMs", 0L),
+                            usageQuota = obj.optJSONObject("usageQuota")?.let { q ->
+                                MuseUsageQuota(
+                                    planName = q.optString("planName", ""),
+                                    weeklyUsedPercent = if (q.has("weeklyUsedPercent") && !q.isNull("weeklyUsedPercent")) {
+                                        q.optInt("weeklyUsedPercent")
+                                    } else {
+                                        null
+                                    },
+                                    weeklyResetText = q.optString("weeklyResetText", ""),
+                                    additionalUsedPercent = if (q.has("additionalUsedPercent") && !q.isNull("additionalUsedPercent")) {
+                                        q.optInt("additionalUsedPercent")
+                                    } else {
+                                        null
+                                    },
+                                    additionalLeftText = q.optString("additionalLeftText", ""),
+                                    additionalPermanent = q.optBoolean("additionalPermanent", false),
+                                    syncedAtEpochMs = q.optLong("syncedAtEpochMs", 0L),
+                                    syncedAtText = q.optString("syncedAtText", "")
+                                )
+                            }
                         )
                     )
                 }
@@ -72,6 +93,25 @@ class AccountRepository(context: Context) {
                     put("openCount", account.openCount)
                     put("totalSessionSeconds", account.totalSessionSeconds)
                     put("lastOpenedEpochMs", account.lastOpenedEpochMs)
+                    account.usageQuota?.let { quota ->
+                        put(
+                            "usageQuota",
+                            JSONObject().apply {
+                                put("planName", quota.planName)
+                                if (quota.weeklyUsedPercent != null) {
+                                    put("weeklyUsedPercent", quota.weeklyUsedPercent)
+                                }
+                                put("weeklyResetText", quota.weeklyResetText)
+                                if (quota.additionalUsedPercent != null) {
+                                    put("additionalUsedPercent", quota.additionalUsedPercent)
+                                }
+                                put("additionalLeftText", quota.additionalLeftText)
+                                put("additionalPermanent", quota.additionalPermanent)
+                                put("syncedAtEpochMs", quota.syncedAtEpochMs)
+                                put("syncedAtText", quota.syncedAtText)
+                            }
+                        )
+                    }
                 }
             )
         }
@@ -150,6 +190,11 @@ class AccountRepository(context: Context) {
     fun formatOpenedTimestamp(): String {
         val formatter = SimpleDateFormat("dd MMM, HH:mm", Locale("id", "ID"))
         return "Dibuka ${formatter.format(Date())}"
+    }
+
+    fun formatSyncTimestamp(): String {
+        val formatter = SimpleDateFormat("dd MMM, HH:mm", Locale("id", "ID"))
+        return formatter.format(Date())
     }
 
     companion object {

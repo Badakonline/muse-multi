@@ -39,6 +39,18 @@ enum class AccentPreset(
 }
 
 @Immutable
+data class MuseUsageQuota(
+    val planName: String = "",
+    val weeklyUsedPercent: Int? = null,
+    val weeklyResetText: String = "",
+    val additionalUsedPercent: Int? = null,
+    val additionalLeftText: String = "",
+    val additionalPermanent: Boolean = false,
+    val syncedAtEpochMs: Long = 0L,
+    val syncedAtText: String = ""
+)
+
+@Immutable
 data class MuseAccount(
     val id: String,
     val label: String,
@@ -48,7 +60,8 @@ data class MuseAccount(
     val targetUrl: String = MUSE_BASE_URL,
     val openCount: Int = 0,
     val totalSessionSeconds: Long = 0L,
-    val lastOpenedEpochMs: Long = 0L
+    val lastOpenedEpochMs: Long = 0L,
+    val usageQuota: MuseUsageQuota? = null
 ) {
     val accentColor: Color
         get() = AccentPreset.fromId(accentId).color

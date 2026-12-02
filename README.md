@@ -14,6 +14,7 @@
   - **Monitor (`MonitorPage`)**: Ringkasan telemetri lokal (penggunaan heap JVM, RAM perangkat, storage profil, versi WebView, grafik aktivitas 7 hari, dan probe status/latensi `https://muse.ai`).
   - **Sesi (`SessionsPage`)**: Manajemen tab WebView yang masih aktif (*warm*) di RAM beserta daftar profil yang memiliki cookie tersimpan.
 - **Workspace WebView (`WebViewWorkspaceScreen`)**: Mendukung file chooser untuk upload, `DownloadManager` untuk unduhan, penanganan tombol *Back*, serta tombol pengalih akun **floating & draggable** yang menyimpan posisi terakhirnya.
+- **Sinkronisasi Kuota Token (`v1.2.0`)**: Auto-capture kuota **Weekly** (persentase terpakai & tanggal reset) dan **Additional Tokens** (persentase terpakai, sisa token, status permanen) saat membuka **General → Usage** di `muse.ai` (plus tombol sync cepat di quick-bar floating), lalu menampilkannya di kartu profil dan tab **Monitor**.
 - **Release Optimization**: Menggunakan R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), akselerasi hardware, dan dukungan high refresh rate.
 
 ---

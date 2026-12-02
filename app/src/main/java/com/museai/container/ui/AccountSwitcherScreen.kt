@@ -881,6 +881,16 @@ private fun AccountProfileCard(
                 }
             }
 
+            account.usageQuota?.let { quota ->
+                AccountUsageQuotaSection(
+                    quota = quota,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp)
+                        .padding(bottom = 8.dp)
+                )
+            }
+
             Surface(
                 shape = RoundedCornerShape(16.dp),
                 color = MuseColors.CanvasBg.copy(alpha = 0.65f),
@@ -930,7 +940,11 @@ private fun AccountProfileCard(
                         }
 
                         Text(
-                            text = "muse.ai • ${account.lastOpenedText}",
+                            text = if (account.usageQuota == null) {
+                                "muse.ai • ${account.lastOpenedText} • Buka Usage utk sync"
+                            } else {
+                                "muse.ai • ${account.lastOpenedText}"
+                            },
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                             color = MuseColors.TextMuted,
                             maxLines = 1,
@@ -981,6 +995,143 @@ private fun AccountProfileCard(
                         .background(account.accentColor)
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun AccountUsageQuotaSection(
+    quota: MuseUsageQuota,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(16.dp),
+        color = MuseColors.TealBg.copy(alpha = 0.55f),
+        border = BorderStroke(1.dp, MuseColors.BorderSubtle)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Kuota Token",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.ExtraBold),
+                        color = MuseColors.TealInk
+                    )
+                    if (quota.planName.isNotEmpty()) {
+                        CompactTagPill(
+                            text = quota.planName,
+                            bg = MuseColors.YellowSoft,
+                            fg = MuseColors.YellowInk
+                        )
+                    }
+                }
+                if (quota.syncedAtText.isNotEmpty()) {
+                    Text(
+                        text = "Sync ${quota.syncedAtText}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
+                        color = MuseColors.TextMuted,
+                        maxLines = 1
+                    )
+                }
+            }
+
+            quota.weeklyUsedPercent?.let { weeklyPct ->
+                val barColor = when {
+                    weeklyPct >= 90 -> MuseColors.DangerRed
+                    weeklyPct >= 70 -> MuseColors.Yellow
+                    else -> MuseColors.Teal
+                }
+                val rightLabel = buildString {
+                    append("$weeklyPct% used")
+                    if (quota.weeklyResetText.isNotEmpty()) {
+                        append(" • Reset ${quota.weeklyResetText}")
+                    }
+                }
+                QuotaBarRow(
+                    title = "Weekly",
+                    valueText = rightLabel,
+                    percent = weeklyPct,
+                    barColor = barColor
+                )
+            }
+
+            if (quota.additionalUsedPercent != null || quota.additionalLeftText.isNotEmpty()) {
+                val extraPct = quota.additionalUsedPercent ?: 0
+                val rightLabel = buildString {
+                    if (quota.additionalUsedPercent != null) {
+                        append("${quota.additionalUsedPercent}% used")
+                    }
+                    if (quota.additionalLeftText.isNotEmpty()) {
+                        if (isNotEmpty()) append(" • ")
+                        append(quota.additionalLeftText)
+                    }
+                }
+                val title = if (quota.additionalPermanent) "Additional • Permanen" else "Additional"
+                QuotaBarRow(
+                    title = title,
+                    valueText = rightLabel,
+                    percent = extraPct,
+                    barColor = MuseColors.LavenderDeep
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuotaBarRow(
+    title: String,
+    valueText: String,
+    percent: Int,
+    barColor: Color
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                color = MuseColors.Ink,
+                maxLines = 1
+            )
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+                color = MuseColors.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(6.dp)
+                .clip(CircleShape)
+                .background(MuseColors.SurfaceWhite)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth((percent.coerceIn(0, 100) / 100f).coerceAtLeast(if (percent > 0) 0.03f else 0f))
+                    .fillMaxHeight()
+                    .clip(CircleShape)
+                    .background(barColor)
+            )
         }
     }
 }

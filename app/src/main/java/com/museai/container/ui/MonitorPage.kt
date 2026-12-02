@@ -118,6 +118,10 @@ fun MonitorPage(
                 onProbeClick = onRefreshTelemetry
             )
         }
+
+        item(key = "account_quotas", contentType = "account_quotas") {
+            AccountQuotaSummaryCard(accounts = accounts)
+        }
     }
 }
 
@@ -871,6 +875,123 @@ private fun TelemetryTile(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+@Composable
+private fun AccountQuotaSummaryCard(
+    accounts: List<MuseAccount>
+) {
+    val syncedAccounts = remember(accounts) { accounts.filter { it.usageQuota != null } }
+
+    BentoCard(
+        shape = RoundedCornerShape(24.dp),
+        containerColor = MuseColors.SurfaceWhite,
+        borderColor = MuseColors.BorderSubtle,
+        borderWidth = 1.dp,
+        shadowElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "KUOTA TOKEN MUSE.AI",
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.6.sp),
+                        color = MuseColors.TealInk
+                    )
+                    Text(
+                        text = "Weekly & Additional Tokens",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MuseColors.Ink
+                    )
+                }
+                Surface(
+                    shape = CircleShape,
+                    color = MuseColors.TealBg
+                ) {
+                    Text(
+                        text = "${syncedAccounts.size}/${accounts.size} sync",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MuseColors.TealInk,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+            }
+
+            if (syncedAccounts.isEmpty()) {
+                Text(
+                    text = "Belum ada kuota tersinkron. Buka akun lalu masuk ke menu General → Usage di muse.ai untuk merekam sisa Weekly & Additional tokens secara otomatis.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MuseColors.TextSecondary
+                )
+            } else {
+                syncedAccounts.forEach { account ->
+                    val quota = account.usageQuota ?: return@forEach
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MuseColors.CanvasBg.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = account.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MuseColors.Ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = quota.planName.ifEmpty { "Muse" },
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MuseColors.TealInk
+                                )
+                            }
+                            val weeklySummary = quota.weeklyUsedPercent?.let { pct ->
+                                val reset = if (quota.weeklyResetText.isNotEmpty()) " (reset ${quota.weeklyResetText})" else ""
+                                "Weekly: $pct% used$reset"
+                            } ?: "Weekly: -"
+                            val extraSummary = buildString {
+                                append("Extra: ")
+                                if (quota.additionalUsedPercent != null) {
+                                    append("${quota.additionalUsedPercent}% used")
+                                } else {
+                                    append("-")
+                                }
+                                if (quota.additionalLeftText.isNotEmpty()) {
+                                    append(" • ${quota.additionalLeftText}")
+                                }
+                            }
+                            Text(
+                                text = "$weeklySummary  |  $extraSummary",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                color = MuseColors.TextSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
         }
     }
 }

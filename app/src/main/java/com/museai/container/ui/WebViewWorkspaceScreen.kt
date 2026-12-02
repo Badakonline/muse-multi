@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.DropdownMenu
@@ -79,6 +80,7 @@ fun WebViewWorkspaceScreen(
     webViewFactory: (Context, MuseAccount, (Int) -> Unit) -> WebView,
     onBackToAccounts: () -> Unit,
     onSwitchAccount: (MuseAccount) -> Unit,
+    onSyncUsage: (WebView) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -92,6 +94,7 @@ fun WebViewWorkspaceScreen(
     var switcherMenuExpanded by remember(activeAccount.id) { mutableStateOf(false) }
     val latestOnBackToAccounts by rememberUpdatedState(onBackToAccounts)
     val latestOnSwitchAccount by rememberUpdatedState(onSwitchAccount)
+    val latestOnSyncUsage by rememberUpdatedState(onSyncUsage)
 
     var xFraction by remember {
         mutableFloatStateOf(prefs.getFloat(KEY_X_FRACTION, DEFAULT_X_FRACTION).coerceIn(0f, 1f))
@@ -211,6 +214,9 @@ fun WebViewWorkspaceScreen(
                                 quickBarExpanded = false
                                 latestOnSwitchAccount(nextAccount)
                             },
+                            onSyncUsage = {
+                                currentWebView?.let { latestOnSyncUsage(it) }
+                            },
                             onReload = { currentWebView?.reload() },
                             onCollapse = { quickBarExpanded = false },
                             onDrag = updatePosition,
@@ -291,13 +297,16 @@ private fun CollapsedProfilePill(
                     .clip(CircleShape)
                     .background(account.accentColor)
             )
+            val pillLabel = account.usageQuota?.weeklyUsedPercent?.let {
+                "${account.label} • $it%"
+            } ?: account.label
             Text(
-                text = account.label,
+                text = pillLabel,
                 style = MaterialTheme.typography.labelLarge,
                 color = MuseColors.WorkspaceTextPrimary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 140.dp)
+                modifier = Modifier.widthIn(max = 165.dp)
             )
         }
     }
@@ -311,6 +320,7 @@ private fun ExpandedQuickBar(
     onToggleSwitcherMenu: (Boolean) -> Unit,
     onBackToAccounts: () -> Unit,
     onSwitchAccount: (MuseAccount) -> Unit,
+    onSyncUsage: () -> Unit,
     onReload: () -> Unit,
     onCollapse: () -> Unit,
     onDrag: (Offset) -> Unit,
@@ -428,6 +438,17 @@ private fun ExpandedQuickBar(
                         )
                     }
                 }
+            }
+
+            IconButton(
+                onClick = onSyncUsage,
+                modifier = Modifier.size(38.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.QueryStats,
+                    contentDescription = "Sinkronkan kuota Muse",
+                    tint = MuseColors.MintPrimary
+                )
             }
 
             IconButton(
