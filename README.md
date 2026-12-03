@@ -1,21 +1,30 @@
-# Muse Multi (Private Repository)
+# Muse Multi
 
-> **Status:** Private internal build — repositori ini bersifat privat untuk pengembangan dan distribusi internal aplikasi **Muse Multi** (`com.museai.container`).
+**Muse Multi** (`com.museai.container`) adalah aplikasi Android native (Kotlin + Jetpack Compose) yang berfungsi sebagai *container multi-akun* untuk `https://muse.ai`, dengan isolasi sesi penuh per profil melalui `androidx.webkit` (`ProfileStore` & `WebViewCompat.setProfile`). UI memakai gaya **Neo-Bento**.
 
-**Muse Multi** adalah aplikasi Android native (Kotlin + Jetpack Compose) yang berfungsi sebagai container multi-akun untuk `https://muse.ai` dengan isolasi sesi penuh per profil menggunakan `androidx.webkit` (`ProfileStore` & `WebViewCompat.setProfile`).
+> **Versi saat ini:** `v1.3.1` (`versionCode 5`)
 
 ---
 
 ## Fitur Utama
 
-- **Isolasi Sesi Multi-Profil (`androidx.webkit`)**: Setiap akun memiliki *cookies*, `localStorage`, dan penyimpanan WebView yang terisolasi melalui `ProfileStore` dan `WebViewCompat.setProfile`, lengkap dengan fitur *Rename*, *Reset Sesi*, dan *Hapus Akun*.
+### Dasar
+- **Isolasi Sesi Multi-Profil (`androidx.webkit`)**: Setiap akun memiliki *cookies*, `localStorage`, dan penyimpanan WebView yang terisolasi melalui `ProfileStore` dan `WebViewCompat.setProfile`, lengkap dengan *Rename*, *Reset Sesi*, dan *Hapus Akun*.
 - **3 Halaman Home + Mobile Bottom Navigation (`MobileFloatingNavDock`)**:
   - **Akun (`AccountSwitcherScreen`)**: Daftar profil akun dengan filter status (`Semua`, `Aktif`, `Baru`), indikator *Cookie Tersimpan* & *RAM Aktif*, serta tombol tambah akun (`AddAccountSheet`).
-  - **Monitor (`MonitorPage`)**: Ringkasan telemetri lokal (penggunaan heap JVM, RAM perangkat, storage profil, versi WebView, grafik aktivitas 7 hari, dan probe status/latensi `https://muse.ai`).
+  - **Monitor (`MonitorPage`)**: Ringkasan telemetri lokal (heap JVM, RAM perangkat, storage profil, versi WebView, grafik aktivitas 7 hari, dan probe status/latensi `https://muse.ai`).
   - **Sesi (`SessionsPage`)**: Manajemen tab WebView yang masih aktif (*warm*) di RAM beserta daftar profil yang memiliki cookie tersimpan.
-- **Workspace WebView (`WebViewWorkspaceScreen`)**: Mendukung file chooser untuk upload, `DownloadManager` untuk unduhan, penanganan tombol *Back*, serta tombol pengalih akun **floating & draggable** yang menyimpan posisi terakhirnya.
-- **Sinkronisasi Kuota Token Otomatis (`v1.3.0`)**: Membaca kuota **Weekly** (persentase terpakai & tanggal reset) dan **Additional Tokens** (persentase terpakai, sisa token, status permanen) **secara otomatis tanpa perlu membuka menu General**, melalui Server Action `fetchSubscriptionAction` pada sesi `muse.ai` yang sudah login, plus update pasca-chat dan tampilan di kartu depan & tab **Monitor**.
-- **Release Optimization**: Menggunakan R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), akselerasi hardware, dan dukungan high refresh rate.
+- **Workspace WebView (`WebViewWorkspaceScreen`)**: File chooser untuk upload, `DownloadManager` untuk unduhan, penanganan tombol *Back*, serta tombol pengalih akun **floating & draggable** yang menyimpan posisi terakhir.
+- **Sinkronisasi Kuota Token Otomatis (`v1.3.0`)**: Membaca kuota **Weekly** (persentase terpakai & tanggal reset) dan **Additional Tokens** (persentase terpakai, sisa token, status permanen) secara otomatis tanpa membuka menu General, melalui Server Action `fetchSubscriptionAction` pada sesi `muse.ai` yang sudah login.
+- **Release Optimization**: R8 minification (`isMinifyEnabled = true`), resource shrinking (`isShrinkResources = true`), akselerasi hardware, dan dukungan high refresh rate.
+
+### Fitur Baru v1.3.1 (deteksi akun & realtime ops)
+- **Auto-detect nama akun/companion (`detectedName`)**: Membaca identitas akun yang sedang login (`document.title` & data Identity) lalu menampilkannya sebagai subtitle pada kartu akun.
+- **Deteksi pesan masuk & notifikasi Android**: `MuseNotificationHelper` mengirim notifikasi lokal (channel *Pesan Masuk Muse*) dengan *deep-link* ke akun terkait, ditambah badge `unreadCount` pada kartu akun. Membutuhkan izin `POST_NOTIFICATIONS` (Android 13+).
+- **Deteksi Approvals tertunda (`pendingApprovalsCount`)**: Badge jumlah permintaan persetujuan yang menunggu tindakan; tersedia juga channel notifikasi *Persetujuan Muse* (`showApprovalAlert`).
+- **Status VM & Session Expired**: Ringkasan `/api/session` (`vmState`, `vmName`, `expired`) ditampilkan sebagai `VmStatePill` dan indikator merah saat sesi kedaluwarsa.
+- **Ringkasan Scheduled Tasks & Ops di `Monitor`**: Kartu **MUSE OPS** dengan jumlah VM live, total unread, total approval, akun kedaluwarsa, serta daftar `scheduledTasks` per akun.
+- **Floating Quick-Bar dengan tombol pintas**: Chip **Chats** (`hatch-chat-switcher-trigger`), **Search** (`hatch-nav-search`), dan **Settings** (`hatch-dock-more`) yang memicu klik elemen web via `MuseWebViewManager.triggerWebAction`; quick-bar tetap ringkas, draggable, dan dapat dilipat.
 
 ---
 
@@ -35,16 +44,17 @@ app/src/main/
 ├── AndroidManifest.xml
 ├── proguard-rules.pro
 ├── java/com/museai/container/
-│   ├── MainActivity.kt              # Entry point, state & lifecycle controller
-│   ├── MuseWebViewManager.kt        # Multi-profile WebView pool, cookie & download handler
-│   ├── AccountRepository.kt         # Persistensi akun & riwayat aktivitas 7 hari
+│   ├── MainActivity.kt              # Entry point, state, lifecycle & handler deep-link notifikasi
+│   ├── MuseWebViewManager.kt        # Multi-profile WebView pool, cookie, download & triggerWebAction
+│   ├── MuseNotificationHelper.kt    # Channel, notifikasi pesan masuk & approval + PendingIntent per akun
+│   ├── AccountRepository.kt         # Persistensi akun (termasuk detectedName/vmState/unread/approvals/tasks)
 │   ├── TelemetryCollector.kt        # Pembacaan memori, storage & probe HTTPS muse.ai
 │   └── ui/
-│       ├── AccountSwitcherScreen.kt # Navigasi 3 tab (Akun/Monitor/Sesi) & daftar akun
-│       ├── MonitorPage.kt           # Halaman telemetri & statistik
+│       ├── AccountSwitcherScreen.kt # Navigasi 3 tab (Akun/Monitor/Sesi) & kartu akun (badge unread/approval/VM)
+│       ├── MonitorPage.kt           # Halaman telemetri, statistik & kartu MUSE OPS (scheduled tasks)
 │       ├── SessionsPage.kt          # Halaman manajemen sesi RAM & cookie
 │       ├── AddAccountSheet.kt       # Bottom sheet pembuatan profil baru
-│       ├── WebViewWorkspaceScreen.kt# Tampilan WebView + floating account switcher
+│       ├── WebViewWorkspaceScreen.kt# WebView + floating account switcher + quick-bar (Chats/Search/Settings)
 │       ├── Models.kt                # Data model & enum UI (@Immutable)
 │       └── Theme.kt                 # Palet warna & tipografi Neo-Bento
 └── res/                             # Ikon adaptif launcher & tema system bar
@@ -69,7 +79,7 @@ app/src/main/
    ```bash
    cp keystore.properties.example keystore.properties
    ```
-3. Isi `storePassword`, `keyAlias`, dan `keyPassword` pada `keystore.properties` (file ini diabaikan oleh `.gitignore`).
+3. Isi `storeFile`, `storePassword`, `keyAlias`, dan `keyPassword` pada `keystore.properties` (file ini diabaikan oleh `.gitignore`).
 4. Jalankan build release:
    ```bash
    ./gradlew assembleRelease
@@ -80,6 +90,7 @@ app/src/main/
 
 ## Catatan Keamanan & Distribusi
 
-- Repositori ini bersifat **privat**. File `keystore/`, `keystore.properties`, `local.properties`, dan file `.apk` tidak di-commit ke Git.
+- File `keystore/`, `keystore.properties`, `local.properties`, `*.jks`, `*.apk`, dan `*.aab` tidak di-commit ke Git (lihat `.gitignore`). **Jangan pernah menambahkan kredensial atau password keystore ke repositori ini.**
 - Binary APK siap pasang tersedia melalui halaman **GitHub Releases**.
-- `android:usesCleartextTraffic="false"` aktif pada `AndroidManifest.xml` untuk membatasi koneksi hanya ke HTTPS.
+- `android:usesCleartextTraffic="false"` aktif pada `AndroidManifest.xml` sehingga koneksi dibatasi hanya ke HTTPS.
+- Izin yang diminta: `INTERNET` dan `POST_NOTIFICATIONS` (untuk notifikasi pesan masuk & approval).

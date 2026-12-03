@@ -797,11 +797,42 @@ private fun AccountProfileCard(
                         overflow = TextOverflow.Ellipsis
                     )
 
+                    account.detectedName?.takeIf { it.isNotBlank() }?.let { detected ->
+                        Text(
+                            text = "Terdeteksi: $detected",
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                            color = MuseColors.TealInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         StatusBadge(status = account.status)
+
+                        if (account.unreadCount > 0) {
+                            CompactTagPill(
+                                text = "✉ ${account.unreadCount} pesan",
+                                bg = MuseColors.PinkBg,
+                                fg = MuseColors.PinkDeep
+                            )
+                        }
+
+                        if (account.pendingApprovalsCount > 0) {
+                            CompactTagPill(
+                                text = "${account.pendingApprovalsCount} approval",
+                                bg = MuseColors.YellowBg,
+                                fg = MuseColors.YellowInk
+                            )
+                        }
+
+                        VmStatePill(
+                            vmState = account.vmState,
+                            sessionExpired = account.sessionExpired
+                        )
 
                         if (hasSavedCookie) {
                             CompactTagPill(
@@ -1159,6 +1190,69 @@ private fun StatusBadge(status: AccountStatus) {
             )
             Text(
                 text = status.label,
+                style = MaterialTheme.typography.labelMedium,
+                color = fg,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
+@Composable
+private fun VmStatePill(
+    vmState: String?,
+    sessionExpired: Boolean
+) {
+    if (sessionExpired) {
+        Surface(shape = CircleShape, color = MuseColors.DangerRed.copy(alpha = 0.14f)) {
+            Row(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(MuseColors.DangerRed)
+                )
+                Text(
+                    text = "Sesi Kedaluwarsa",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MuseColors.DangerInk,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+        return
+    }
+
+    val state = vmState?.trim()?.lowercase().orEmpty()
+    if (state.isEmpty()) return
+
+    val (bg, fg, dot) = when (state) {
+        "live", "running", "active" -> Triple(MuseColors.TealBg, MuseColors.TealInk, MuseColors.Teal)
+        "sleeping", "sleep", "idle", "paused" -> Triple(MuseColors.SurfaceSand, MuseColors.Ink, MuseColors.TextMuted)
+        "error", "failed", "dead" -> Triple(MuseColors.DangerRed.copy(alpha = 0.14f), MuseColors.DangerInk, MuseColors.DangerRed)
+        else -> Triple(MuseColors.YellowBg, MuseColors.YellowInk, MuseColors.Yellow)
+    }
+
+    Surface(shape = CircleShape, color = bg) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(dot)
+            )
+            Text(
+                text = "VM $state",
                 style = MaterialTheme.typography.labelMedium,
                 color = fg,
                 maxLines = 1,

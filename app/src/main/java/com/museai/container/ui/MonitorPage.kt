@@ -105,6 +105,10 @@ fun MonitorPage(
             )
         }
 
+        item(key = "agent_ops", contentType = "agent_ops") {
+            AccountOpsSummaryCard(accounts = accounts)
+        }
+
         item(key = "hero_activity", contentType = "hero_activity") {
             HeroActivityAndDistributionCard(
                 accounts = accounts,
@@ -875,6 +879,166 @@ private fun TelemetryTile(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+    }
+}
+
+@Composable
+private fun AccountOpsSummaryCard(
+    accounts: List<MuseAccount>
+) {
+    val liveCount = remember(accounts) {
+        accounts.count { it.vmState?.trim()?.lowercase() in listOf("live", "running", "active") }
+    }
+    val expiredCount = remember(accounts) { accounts.count { it.sessionExpired } }
+    val totalUnread = remember(accounts) { accounts.sumOf { it.unreadCount } }
+    val totalApprovals = remember(accounts) { accounts.sumOf { it.pendingApprovalsCount } }
+    val accountsWithTasks = remember(accounts) { accounts.filter { it.scheduledTasks.isNotEmpty() } }
+
+    BentoCard(
+        shape = RoundedCornerShape(24.dp),
+        containerColor = MuseColors.SurfaceWhite,
+        borderColor = MuseColors.BorderSubtle,
+        borderWidth = 1.dp,
+        shadowElevation = 0.dp
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        text = "MUSE OPS • STATUS AKUN",
+                        style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.6.sp),
+                        color = MuseColors.TealInk
+                    )
+                    Text(
+                        text = "VM, pesan masuk & approval",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MuseColors.Ink
+                    )
+                }
+                if (expiredCount > 0) {
+                    Surface(shape = CircleShape, color = MuseColors.DangerRed.copy(alpha = 0.14f)) {
+                        Text(
+                            text = "$expiredCount expired",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MuseColors.DangerInk,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                HeaderMetaPill(
+                    label = "VM Live",
+                    value = "$liveCount/${accounts.size}",
+                    valueBg = MuseColors.TealBg,
+                    valueColor = MuseColors.TealInk,
+                    modifier = Modifier.weight(1f)
+                )
+                HeaderMetaPill(
+                    label = "Unread",
+                    value = "$totalUnread",
+                    valueBg = if (totalUnread > 0) MuseColors.PinkSoft else MuseColors.SurfaceSand,
+                    valueColor = if (totalUnread > 0) MuseColors.PinkDeep else MuseColors.Ink,
+                    modifier = Modifier.weight(1f)
+                )
+                HeaderMetaPill(
+                    label = "Approval",
+                    value = "$totalApprovals",
+                    valueBg = if (totalApprovals > 0) MuseColors.YellowBg else MuseColors.SurfaceSand,
+                    valueColor = if (totalApprovals > 0) MuseColors.YellowInk else MuseColors.Ink,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Text(
+                text = "JADWAL TUGAS TERKIRIM",
+                style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 0.5.sp, fontSize = 10.sp),
+                color = MuseColors.TextMuted
+            )
+
+            if (accountsWithTasks.isEmpty()) {
+                Text(
+                    text = "Belum ada tugas terjadwal terdeteksi dari akun Muse.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MuseColors.TextSecondary
+                )
+            } else {
+                accountsWithTasks.forEach { account ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MuseColors.CanvasBg.copy(alpha = 0.7f),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(8.dp)
+                                        .clip(CircleShape)
+                                        .background(account.accentColor)
+                                )
+                                Text(
+                                    text = account.label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MuseColors.Ink,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Surface(shape = CircleShape, color = MuseColors.TealBg) {
+                                    Text(
+                                        text = "${account.scheduledTasks.size}",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
+                                        color = MuseColors.TealInk,
+                                        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
+                            account.scheduledTasks.forEach { task ->
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(4.dp)
+                                            .clip(CircleShape)
+                                            .background(MuseColors.TextMuted)
+                                    )
+                                    Text(
+                                        text = task,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                        color = MuseColors.TextSecondary,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

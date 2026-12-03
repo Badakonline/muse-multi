@@ -1,7 +1,9 @@
 package com.museai.container
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -13,6 +15,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -42,6 +45,10 @@ class MainActivity : ComponentActivity() {
     private val webViewManager = MuseWebViewManager()
 
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ -> }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -77,6 +84,9 @@ class MainActivity : ComponentActivity() {
         telemetryCollector = TelemetryCollector(this)
         accounts = accountRepository.loadAccounts()
         dailyActivity = accountRepository.loadRecentDailyActivity()
+        MuseNotificationHelper.ensureChannels(this)
+        requestNotificationPermissionIfNeeded()
+        handleNotificationIntent(intent)
 
         if (!webViewManager.isMultiProfileSupported) {
             Toast.makeText(
@@ -141,6 +151,35 @@ class MainActivity : ComponentActivity() {
                         allAccounts = accounts,
                         renderEpoch = webViewRenderEpoch,
                         webViewFactory = { context, account, onProgressChanged ->
+                            webViewManager.setAccountEventCallbacks(
+                                accountId = account.id,
+                                onIdentityDetected = { name ->
+                                    updateAccountField(account.id) { it.copy(detectedName = name) }
+                                },
+                                onSessionStatus = { vmState, vmName, expired ->
+                                    updateAccountField(account.id) {
+                                        it.copy(
+                                            vmState = vmState ?: it.vmState,
+                                            vmName = vmName ?: it.vmName,
+                                            sessionExpired = expired
+                                        )
+                                    }
+                                },
+                                onIncomingMessage = { preview ->
+                                    val isForegroundAccount = activeAccountId == account.id
+                                    if (!isForegroundAccount) {
+                                        updateAccountField(account.id) { it.copy(unreadCount = it.unreadCount + 1) }
+                                        val label = accounts.firstOrNull { it.id == account.id }?.label ?: account.label
+                                        MuseNotificationHelper.showIncomingMessage(this@MainActivity, account.id, label, preview)
+                                    }
+                                },
+                                onApprovalsUpdated = { count ->
+                                    updateAccountField(account.id) { it.copy(pendingApprovalsCount = count) }
+                                },
+                                onScheduledTasksUpdated = { tasks ->
+                                    updateAccountField(account.id) { it.copy(scheduledTasks = tasks) }
+                                }
+                            )
                             webViewManager.getOrCreateWebView(
                                 context = context,
                                 account = account,
@@ -170,6 +209,9 @@ class MainActivity : ComponentActivity() {
                         onSwitchAccount = { nextAccount -> openAccount(nextAccount) },
                         onSyncUsage = { webView ->
                             webViewManager.scanUsageNow(webView)
+                        },
+                        onWebAction = { testId ->
+                            webViewManager.triggerWebAction(activeAccount.id, testId)
                         }
                     )
                 }
@@ -313,7 +355,8 @@ class MainActivity : ComponentActivity() {
                     status = AccountStatus.ACTIVE,
                     lastOpenedText = accountRepository.formatOpenedTimestamp(),
                     openCount = item.openCount + 1,
-                    lastOpenedEpochMs = nowMs
+                    lastOpenedEpochMs = nowMs,
+                    unreadCount = 0
                 )
             } else {
                 item
@@ -478,6 +521,31 @@ class MainActivity : ComponentActivity() {
             }
         }
         return WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleNotificationIntent(intent)
+    }
+
+    private fun handleNotificationIntent(intent: Intent?) {
+        val targetAccountId = intent?.getStringExtra(MuseNotificationHelper.EXTRA_ACCOUNT_ID) ?: return
+        val target = accounts.firstOrNull { it.id == targetAccountId } ?: return
+        openAccount(target)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+
+    private fun updateAccountField(accountId: String, transform: (MuseAccount) -> MuseAccount) {
+        val updated = accounts.map { if (it.id == accountId) transform(it) else it }
+        accounts = updated
+        accountRepository.saveAccounts(updated)
     }
 
     override fun onDestroy() {

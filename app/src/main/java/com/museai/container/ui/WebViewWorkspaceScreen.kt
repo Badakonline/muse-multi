@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -24,15 +25,19 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ChatBubbleOutline
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DragIndicator
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -61,6 +66,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -82,6 +88,7 @@ fun WebViewWorkspaceScreen(
     onBackToAccounts: () -> Unit,
     onSwitchAccount: (MuseAccount) -> Unit,
     onSyncUsage: (WebView) -> Unit,
+    onWebAction: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -96,6 +103,7 @@ fun WebViewWorkspaceScreen(
     val latestOnBackToAccounts by rememberUpdatedState(onBackToAccounts)
     val latestOnSwitchAccount by rememberUpdatedState(onSwitchAccount)
     val latestOnSyncUsage by rememberUpdatedState(onSyncUsage)
+    val latestOnWebAction by rememberUpdatedState(onWebAction)
 
     var xFraction by remember {
         mutableFloatStateOf(prefs.getFloat(KEY_X_FRACTION, DEFAULT_X_FRACTION).coerceIn(0f, 1f))
@@ -220,6 +228,7 @@ fun WebViewWorkspaceScreen(
                             onSyncUsage = {
                                 currentWebView?.let { latestOnSyncUsage(it) }
                             },
+                            onWebAction = { testId -> latestOnWebAction(testId) },
                             onReload = { currentWebView?.reload() },
                             onCollapse = { quickBarExpanded = false },
                             onDrag = updatePosition,
@@ -324,6 +333,7 @@ private fun ExpandedQuickBar(
     onBackToAccounts: () -> Unit,
     onSwitchAccount: (MuseAccount) -> Unit,
     onSyncUsage: () -> Unit,
+    onWebAction: (String) -> Unit,
     onReload: () -> Unit,
     onCollapse: () -> Unit,
     onDrag: (Offset) -> Unit,
@@ -347,19 +357,20 @@ private fun ExpandedQuickBar(
             }
         }
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(2.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.DragIndicator,
-                contentDescription = "Geser panel akun",
-                tint = MuseColors.WorkspaceTextMuted,
-                modifier = Modifier
-                    .padding(start = 4.dp)
-                    .size(16.dp)
-            )
+        Column {
+            Row(
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.DragIndicator,
+                    contentDescription = "Geser panel akun",
+                    tint = MuseColors.WorkspaceTextMuted,
+                    modifier = Modifier
+                        .padding(start = 4.dp)
+                        .size(16.dp)
+                )
 
             IconButton(
                 onClick = onBackToAccounts,
@@ -475,6 +486,68 @@ private fun ExpandedQuickBar(
                     tint = MuseColors.WorkspaceTextSecondary
                 )
             }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 6.dp, end = 6.dp, top = 2.dp, bottom = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                WebShortcutChip(
+                    label = "Chats",
+                    icon = Icons.Rounded.ChatBubbleOutline,
+                    onClick = { onWebAction("hatch-chat-switcher-trigger") },
+                    modifier = Modifier.weight(1f)
+                )
+                WebShortcutChip(
+                    label = "Search",
+                    icon = Icons.Rounded.Search,
+                    onClick = { onWebAction("hatch-nav-search") },
+                    modifier = Modifier.weight(1f)
+                )
+                WebShortcutChip(
+                    label = "Settings",
+                    icon = Icons.Rounded.MoreHoriz,
+                    onClick = { onWebAction("hatch-dock-more") },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WebShortcutChip(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = MuseColors.Yellow,
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = MuseColors.InkOnMint,
+                modifier = Modifier.size(16.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MuseColors.InkOnMint,
+                maxLines = 1
+            )
         }
     }
 }

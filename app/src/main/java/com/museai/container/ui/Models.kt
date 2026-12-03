@@ -61,7 +61,14 @@ data class MuseAccount(
     val openCount: Int = 0,
     val totalSessionSeconds: Long = 0L,
     val lastOpenedEpochMs: Long = 0L,
-    val usageQuota: MuseUsageQuota? = null
+    val usageQuota: MuseUsageQuota? = null,
+    val detectedName: String? = null,
+    val vmState: String? = null,
+    val vmName: String? = null,
+    val sessionExpired: Boolean = false,
+    val unreadCount: Int = 0,
+    val pendingApprovalsCount: Int = 0,
+    val scheduledTasks: List<String> = emptyList()
 ) {
     val accentColor: Color
         get() = AccentPreset.fromId(accentId).color

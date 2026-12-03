@@ -33,6 +33,38 @@ class MuseWebViewManager {
     private val usageCallbacks = mutableMapOf<String, (MuseUsageQuota, Boolean) -> Unit>()
     private val syncFailedCallbacks = mutableMapOf<String, () -> Unit>()
     private val rendererGoneCallbacks = mutableMapOf<String, () -> Unit>()
+    private val identityCallbacks = mutableMapOf<String, (String) -> Unit>()
+    private val sessionStatusCallbacks = mutableMapOf<String, (String?, String?, Boolean) -> Unit>()
+    private val incomingMessageCallbacks = mutableMapOf<String, (String) -> Unit>()
+    private val approvalsCallbacks = mutableMapOf<String, (Int) -> Unit>()
+    private val scheduledTasksCallbacks = mutableMapOf<String, (List<String>) -> Unit>()
+
+    fun setAccountEventCallbacks(
+        accountId: String,
+        onIdentityDetected: (String) -> Unit,
+        onSessionStatus: (vmState: String?, vmName: String?, expired: Boolean) -> Unit,
+        onIncomingMessage: (String) -> Unit,
+        onApprovalsUpdated: (Int) -> Unit,
+        onScheduledTasksUpdated: (List<String>) -> Unit
+    ) {
+        identityCallbacks[accountId] = onIdentityDetected
+        sessionStatusCallbacks[accountId] = onSessionStatus
+        incomingMessageCallbacks[accountId] = onIncomingMessage
+        approvalsCallbacks[accountId] = onApprovalsUpdated
+        scheduledTasksCallbacks[accountId] = onScheduledTasksUpdated
+    }
+
+    fun triggerWebAction(accountId: String, testId: String): Boolean {
+        val webView = cachedWebViews[accountId] ?: return false
+        val safeId = JSONObject.quote(testId)
+        webView.post {
+            webView.evaluateJavascript(
+                "(function(){var el=document.querySelector('[data-testid='+$safeId+']');if(el){el.click();return true;}return false;})()",
+                null
+            )
+        }
+        return true
+    }
 
     val isMultiProfileSupported: Boolean
         get() = WebViewFeature.isFeatureSupported(WebViewFeature.MULTI_PROFILE)
@@ -419,6 +451,54 @@ class MuseWebViewManager {
                 syncFailedCallbacks[accountId]?.invoke()
             }
         }
+
+        @JavascriptInterface
+        fun onIdentityDetected(name: String) {
+            val clean = name.trim()
+            if (clean.isEmpty()) return
+            postToWebView { identityCallbacks[accountId]?.invoke(clean) }
+        }
+
+        @JavascriptInterface
+        fun onSessionStatus(vmState: String?, vmName: String?, expired: Boolean) {
+            val cleanState = vmState?.trim()?.takeIf { it.isNotEmpty() }
+            val cleanName = vmName?.trim()?.takeIf { it.isNotEmpty() }
+            postToWebView { sessionStatusCallbacks[accountId]?.invoke(cleanState, cleanName, expired) }
+        }
+
+        @JavascriptInterface
+        fun onIncomingMessage(preview: String) {
+            val clean = preview.trim()
+            postToWebView { incomingMessageCallbacks[accountId]?.invoke(clean) }
+        }
+
+        @JavascriptInterface
+        fun onApprovalsUpdated(count: Int) {
+            postToWebView { approvalsCallbacks[accountId]?.invoke(count.coerceAtLeast(0)) }
+        }
+
+        @JavascriptInterface
+        fun onScheduledTasksUpdated(tasksJson: String) {
+            val list = runCatching {
+                val arr = org.json.JSONArray(tasksJson)
+                buildList(arr.length()) {
+                    for (i in 0 until arr.length()) {
+                        val item = arr.optString(i, "").trim()
+                        if (item.isNotEmpty()) add(item)
+                    }
+                }
+            }.getOrDefault(emptyList())
+            postToWebView { scheduledTasksCallbacks[accountId]?.invoke(list) }
+        }
+
+        private fun postToWebView(block: () -> Unit) {
+            val webView = cachedWebViews[accountId]
+            if (webView != null) {
+                webView.post(block)
+            } else {
+                block()
+            }
+        }
     }
 
     companion object {
@@ -660,6 +740,26 @@ class MuseWebViewManager {
                   var url = typeof args[0] === 'string' ? args[0] : (args[0] && args[0].url) || '';
                   var res = await window.__museRawFetch.apply(window, args);
                   try {
+                    if (url && url.indexOf('/api/session') !== -1) {
+                      var sClone = res.clone();
+                      sClone.json().then(function(sData) {
+                        if (window.MuseContainerBridge && window.MuseContainerBridge.onSessionStatus) {
+                          window.MuseContainerBridge.onSessionStatus(
+                            sData && (sData.vm_state || sData.status) ? String(sData.vm_state || sData.status) : '',
+                            sData && sData.vm_name ? String(sData.vm_name) : '',
+                            res.status === 401
+                          );
+                        }
+                      }).catch(function() {
+                        if (res.status === 401 && window.MuseContainerBridge && window.MuseContainerBridge.onSessionStatus) {
+                          window.MuseContainerBridge.onSessionStatus('', '', true);
+                        }
+                      });
+                    } else if (res.status === 401 && url && url.indexOf('muse.ai') !== -1) {
+                      if (window.MuseContainerBridge && window.MuseContainerBridge.onSessionStatus) {
+                        window.MuseContainerBridge.onSessionStatus('', '', true);
+                      }
+                    }
                     if (url && (url === '/' || url.indexOf('muse.ai/') !== -1) && url.indexOf('/api/falco') === -1) {
                       var clone = res.clone();
                       clone.text().then(function(txt) {
@@ -691,6 +791,122 @@ class MuseWebViewManager {
                 });
                 if (document.body) {
                   observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+                }
+              }
+
+              if (!window.__museExtendedObserversInstalled) {
+                window.__museExtendedObserversInstalled = true;
+                window.__musePageSettled = false;
+                window.__museLastAssistantCount = 0;
+                window.__museLastIdentity = '';
+                window.__museLastApprovals = -1;
+                window.__museLastTasksJson = '';
+
+                function detectIdentity() {
+                  try {
+                    var t = document.title || '';
+                    var m = t.match(/Chat\s*[—\-]\s*(.+)$/i);
+                    var name = m && m[1] ? m[1].trim() : '';
+                    if (!name) {
+                      var idEl = document.querySelector('[data-testid="hatch-status-panel-sliding-surface"] [data-testid*="identity"], header [data-testid*="user"]');
+                      if (idEl && idEl.textContent) name = idEl.textContent.trim().split('\n')[0].trim();
+                    }
+                    if (name && name !== window.__museLastIdentity && window.MuseContainerBridge && window.MuseContainerBridge.onIdentityDetected) {
+                      window.__museLastIdentity = name;
+                      window.MuseContainerBridge.onIdentityDetected(name);
+                    }
+                  } catch (e) {}
+                }
+
+                function detectPanelState() {
+                  try {
+                    var panel = document.querySelector('[data-testid="hatch-status-panel-sliding-surface"]');
+                    if (!panel) return;
+                    var text = panel.innerText || '';
+                    var apprMatch = text.match(/Approvals?\s*\(?(\d+)\)?/i);
+                    var apprCount = apprMatch ? parseInt(apprMatch[1], 10) : 0;
+                    if (apprCount !== window.__museLastApprovals && window.MuseContainerBridge && window.MuseContainerBridge.onApprovalsUpdated) {
+                      window.__museLastApprovals = apprCount;
+                      window.MuseContainerBridge.onApprovalsUpdated(apprCount);
+                    }
+                    var tasks = [];
+                    var headings = panel.querySelectorAll('h3');
+                    for (var i = 0; i < headings.length; i++) {
+                      var ht = (headings[i].textContent || '').trim();
+                      if (/scheduled tasks?/i.test(ht)) {
+                        tasks.push(ht);
+                        var nextEl = headings[i].nextElementSibling;
+                        if (nextEl) {
+                          var items = nextEl.querySelectorAll('li, [role="listitem"], p');
+                          for (var j = 0; j < items.length && tasks.length < 6; j++) {
+                            var it = (items[j].textContent || '').trim();
+                            if (it) tasks.push(it);
+                          }
+                        }
+                      }
+                    }
+                    var tJson = JSON.stringify(tasks);
+                    if (tJson !== window.__museLastTasksJson && window.MuseContainerBridge && window.MuseContainerBridge.onScheduledTasksUpdated) {
+                      window.__museLastTasksJson = tJson;
+                      window.MuseContainerBridge.onScheduledTasksUpdated(tJson);
+                    }
+                  } catch (e) {}
+                }
+
+                function detectIncomingAssistant() {
+                  try {
+                    var msgs = document.querySelectorAll('[aria-label*="Assistant message" i], [data-testid*="assistant-message" i]');
+                    var count = msgs.length;
+                    if (!window.__musePageSettled) {
+                      window.__museLastAssistantCount = count;
+                      return;
+                    }
+                    if (count > window.__museLastAssistantCount) {
+                      window.__museLastAssistantCount = count;
+                      var last = msgs[count - 1];
+                      var preview = last && last.innerText ? last.innerText.trim().slice(0, 140) : 'Pesan baru dari Muse';
+                      if (window.MuseContainerBridge && window.MuseContainerBridge.onIncomingMessage) {
+                        window.MuseContainerBridge.onIncomingMessage(preview);
+                      }
+                    }
+                  } catch (e) {}
+                }
+
+                if (window.Notification && !window.__museNotifHooked) {
+                  window.__museNotifHooked = true;
+                  var OrigNotif = window.Notification;
+                  window.Notification = function(title, opts) {
+                    try {
+                      var body = (opts && opts.body) ? String(opts.body) : String(title || '');
+                      if (window.MuseContainerBridge && window.MuseContainerBridge.onIncomingMessage) {
+                        window.MuseContainerBridge.onIncomingMessage(body.slice(0, 140));
+                      }
+                    } catch (e) {}
+                    return new OrigNotif(title, opts);
+                  };
+                  window.Notification.permission = OrigNotif.permission;
+                  window.Notification.requestPermission = OrigNotif.requestPermission ? OrigNotif.requestPermission.bind(OrigNotif) : undefined;
+                }
+
+                setTimeout(function() {
+                  window.__musePageSettled = true;
+                  detectIdentity();
+                  detectPanelState();
+                  var msgs = document.querySelectorAll('[aria-label*="Assistant message" i], [data-testid*="assistant-message" i]');
+                  window.__museLastAssistantCount = msgs.length;
+                }, 2500);
+
+                var extTimer = null;
+                var extObserver = new MutationObserver(function() {
+                  if (extTimer) clearTimeout(extTimer);
+                  extTimer = setTimeout(function() {
+                    detectIdentity();
+                    detectPanelState();
+                    detectIncomingAssistant();
+                  }, 600);
+                });
+                if (document.body) {
+                  extObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
                 }
               }
 

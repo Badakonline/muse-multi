@@ -52,6 +52,20 @@ class AccountRepository(context: Context) {
                             openCount = obj.optInt("openCount", 0),
                             totalSessionSeconds = obj.optLong("totalSessionSeconds", 0L),
                             lastOpenedEpochMs = obj.optLong("lastOpenedEpochMs", 0L),
+                            detectedName = obj.optString("detectedName", "").takeIf { it.isNotBlank() },
+                            vmState = obj.optString("vmState", "").takeIf { it.isNotBlank() },
+                            vmName = obj.optString("vmName", "").takeIf { it.isNotBlank() },
+                            sessionExpired = obj.optBoolean("sessionExpired", false),
+                            unreadCount = obj.optInt("unreadCount", 0),
+                            pendingApprovalsCount = obj.optInt("pendingApprovalsCount", 0),
+                            scheduledTasks = obj.optJSONArray("scheduledTasks")?.let { arr ->
+                                buildList(arr.length()) {
+                                    for (j in 0 until arr.length()) {
+                                        val item = arr.optString(j, "").trim()
+                                        if (item.isNotEmpty()) add(item)
+                                    }
+                                }
+                            } ?: emptyList(),
                             usageQuota = obj.optJSONObject("usageQuota")?.let { q ->
                                 MuseUsageQuota(
                                     planName = q.optString("planName", ""),
@@ -93,6 +107,21 @@ class AccountRepository(context: Context) {
                     put("openCount", account.openCount)
                     put("totalSessionSeconds", account.totalSessionSeconds)
                     put("lastOpenedEpochMs", account.lastOpenedEpochMs)
+                    if (!account.detectedName.isNullOrBlank()) {
+                        put("detectedName", account.detectedName)
+                    }
+                    if (!account.vmState.isNullOrBlank()) {
+                        put("vmState", account.vmState)
+                    }
+                    if (!account.vmName.isNullOrBlank()) {
+                        put("vmName", account.vmName)
+                    }
+                    put("sessionExpired", account.sessionExpired)
+                    put("unreadCount", account.unreadCount)
+                    put("pendingApprovalsCount", account.pendingApprovalsCount)
+                    if (account.scheduledTasks.isNotEmpty()) {
+                        put("scheduledTasks", JSONArray(account.scheduledTasks))
+                    }
                     account.usageQuota?.let { quota ->
                         put(
                             "usageQuota",
