@@ -65,6 +65,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -179,8 +180,10 @@ fun AccountSwitcherScreen(
                         ) {
                             Row(
                                 modifier = Modifier
-                                    .height(54.dp)
-                                    .padding(horizontal = 16.dp),
+                                    .height(48.dp)
+                                    .padding(
+                                        horizontal = if (LocalConfiguration.current.screenWidthDp < 380) 12.dp else 16.dp
+                                    ),
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(5.dp)
                             ) {
@@ -190,12 +193,14 @@ fun AccountSwitcherScreen(
                                     tint = HqColors.OnAccent,
                                     modifier = Modifier.size(20.dp)
                                 )
-                                Text(
-                                    text = "TAMBAH",
-                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
-                                    color = HqColors.OnAccent,
-                                    maxLines = 1
-                                )
+                                if (LocalConfiguration.current.screenWidthDp >= 380) {
+                                    Text(
+                                        text = "TAMBAH",
+                                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                        color = HqColors.OnAccent,
+                                        maxLines = 1
+                                    )
+                                }
                             }
                         }
                     }
@@ -426,7 +431,7 @@ private fun MobileFloatingNavDock(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(5.dp),
-            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             HomeTab.entries.forEach { tab ->
@@ -487,7 +492,7 @@ private fun MobileNavDockItem(
                 if (badge != null) {
                     Box(
                         modifier = Modifier
-                            .offset(x = 10.dp, y = (-4).dp)
+                            .offset(x = 6.dp, y = 1.dp)
                             .clip(RectangleShape)
                             .background(HqColors.Tan)
                             .padding(horizontal = 4.dp, vertical = 1.dp)
@@ -507,7 +512,9 @@ private fun MobileNavDockItem(
             }
             Text(
                 text = label.uppercase(),
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 7.sp),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = if (LocalConfiguration.current.screenWidthDp < 380) 6.sp else 7.sp
+                ),
                 color = contentColor,
                 maxLines = 1,
                 softWrap = false,
@@ -852,7 +859,7 @@ private fun AccountProfileCard(
 
                         if (account.unreadCount > 0) {
                             CompactTagPill(
-                                text = "✉ ${account.unreadCount} pesan",
+                                text = "${account.unreadCount} PESAN",
                                 bg = MuseColors.PinkBg,
                                 fg = MuseColors.PinkDeep
                             )
@@ -1314,11 +1321,13 @@ private fun CompactTagPill(
     ) {
         Text(
             text = text,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelMedium.copy(
+                fontSize = if (LocalConfiguration.current.screenWidthDp < 380) 6.sp else 7.sp
+            ),
             color = fg,
             maxLines = 1,
             softWrap = false,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
         )
     }
 }

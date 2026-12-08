@@ -82,7 +82,7 @@ fun MonitorPage(
             MonitorHeaderBlock(
                 eyebrow = "MUSE MULTI • TELEMETRY",
                 title = "System Monitor",
-                subtitle = "Statistik sesi, RAM, storage & probe",
+                subtitle = "Sesi, RAM, storage & probe",
                 telemetry = telemetry,
                 onRefresh = onRefreshTelemetry
             )
@@ -218,11 +218,11 @@ private fun HeaderMetaPill(
             ) {
                 Text(
                     text = value,
-                    style = MaterialTheme.typography.labelMedium,
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 7.sp),
                     color = valueColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                    softWrap = false,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                 )
             }
         }
@@ -289,7 +289,7 @@ private fun HeroSessionSummaryCard(
                         border = BorderStroke(2.dp, HqColors.Border)
                     ) {
                         Text(
-                            text = "${activeCount} AKTIF • ${newCount} BARU",
+                            text = "${activeCount}/${activeCount + newCount} AKTIF",
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = 7.sp),
                             color = HqColors.OnAccent,
                             maxLines = 1,
@@ -445,8 +445,8 @@ private fun HeroMiniPillCard(
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
+                text = label.uppercase(),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 6.sp).copy(fontSize = 10.sp),
                 color = MuseColors.TextSecondary,
                 maxLines = 1
             )
@@ -937,7 +937,7 @@ private fun AccountOpsSummaryCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 HeaderMetaPill(
-                    label = "VM Live",
+                    label = "VM",
                     value = "$liveCount/${accounts.size}",
                     valueBg = MuseColors.TealBg,
                     valueColor = MuseColors.TealInk,

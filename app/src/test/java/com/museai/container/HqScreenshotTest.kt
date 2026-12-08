@@ -193,6 +193,71 @@ class HqScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w360dp-h804dp-xxhdpi")
+    fun akunHpBoss() {
+        frame {
+            AccountSwitcherScreen(
+                accounts = accounts,
+                selectedHomeTab = HomeTab.ACCOUNTS,
+                selectedFilter = AccountFilter.ALL,
+                telemetry = telemetry,
+                dailyActivity = activity,
+                warmAccountIds = setOf("a1", "a2"),
+                cookieAccountIds = setOf("a1", "a2", "a3"),
+                onHomeTabSelected = {},
+                onFilterSelected = {},
+                onRefreshTelemetry = {},
+                onOpenAccount = {},
+                onAddAccountClick = {},
+                onRenameAccount = { _, _ -> },
+                onResetSession = {},
+                onDeleteAccount = {},
+                onCloseWarmTab = {},
+                onCloseAllWarmTabs = {}
+            )
+        }
+        shot("hp-01-akun.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h804dp-xxhdpi")
+    fun monitorHpBoss() {
+        frame {
+            MonitorPage(
+                accounts = accounts,
+                telemetry = telemetry,
+                dailyActivity = activity,
+                onRefreshTelemetry = {}
+            )
+        }
+        shot("hp-02-monitor.png")
+        repeat(2) {
+            compose.onRoot().performTouchInput { swipeUp() }
+            compose.waitForIdle()
+        }
+        shot("hp-02b-monitor-bawah.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h804dp-xxhdpi")
+    fun sesiHpBoss() {
+        frame {
+            SessionsPage(
+                accounts = accounts,
+                telemetry = telemetry,
+                warmAccountIds = setOf("a1", "a2"),
+                cookieAccountIds = setOf("a1", "a2", "a3"),
+                onRefreshTelemetry = {},
+                onOpenAccount = {},
+                onCloseWarmTab = {},
+                onCloseAllWarmTabs = {},
+                onResetSession = {}
+            )
+        }
+        shot("hp-03-sesi.png")
+    }
+
+    @Test
     fun sesi() {
         frame {
             SessionsPage(
