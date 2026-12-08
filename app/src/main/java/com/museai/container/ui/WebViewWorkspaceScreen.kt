@@ -1,5 +1,7 @@
 package com.museai.container.ui
 
+import androidx.compose.ui.graphics.RectangleShape
+
 import android.content.Context
 import android.view.ViewGroup
 import android.webkit.WebView
@@ -27,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -253,10 +254,10 @@ private fun CollapsedProfilePill(
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
 
     Surface(
-        shape = CircleShape,
+        shape = RectangleShape,
         color = MuseColors.SurfaceGlass,
         border = BorderStroke(1.dp, MuseColors.WorkspaceBorder),
-        shadowElevation = 6.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.pointerInput(account.id) {
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false)
@@ -306,7 +307,7 @@ private fun CollapsedProfilePill(
             Box(
                 modifier = Modifier
                     .size(8.dp)
-                    .clip(CircleShape)
+                    .clip(RectangleShape)
                     .background(account.accentColor)
             )
             val pillLabel = account.usageQuota?.weeklyUsedPercent?.let {
@@ -343,10 +344,10 @@ private fun ExpandedQuickBar(
     val latestOnDragEnd by rememberUpdatedState(onDragEnd)
 
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(0.dp),
         color = MuseColors.SurfaceGlass,
         border = BorderStroke(1.dp, MuseColors.WorkspaceBorder),
-        shadowElevation = 8.dp,
+        shadowElevation = 0.dp,
         modifier = Modifier.pointerInput(activeAccount.id) {
             detectDragGestures(
                 onDragEnd = { latestOnDragEnd() },
@@ -396,7 +397,7 @@ private fun ExpandedQuickBar(
                     Box(
                         modifier = Modifier
                             .size(7.dp)
-                            .clip(CircleShape)
+                            .clip(RectangleShape)
                             .background(activeAccount.accentColor)
                     )
                     Text(
@@ -444,7 +445,7 @@ private fun ExpandedQuickBar(
                                 Box(
                                     modifier = Modifier
                                         .size(10.dp)
-                                        .clip(CircleShape)
+                                        .clip(RectangleShape)
                                         .background(account.accentColor)
                                 )
                             },
@@ -526,7 +527,7 @@ private fun WebShortcutChip(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(0.dp),
         color = MuseColors.Yellow,
         modifier = modifier
     ) {

@@ -1,5 +1,7 @@
 package com.museai.container.ui
 
+import androidx.compose.ui.graphics.RectangleShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
@@ -83,7 +84,7 @@ fun SessionsPage(
 
         item(key = "ram_summary", contentType = "summary") {
             BentoCard(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(0.dp),
                 containerColor = MuseColors.LavenderBg,
                 borderColor = MuseColors.LavenderSoft,
                 shadowElevation = 0.dp
@@ -106,8 +107,8 @@ fun SessionsPage(
                             Box(
                                 modifier = Modifier
                                     .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White.copy(alpha = 0.85f)),
+                                    .clip(RoundedCornerShape(0.dp))
+                                    .background(HqColors.Field),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
@@ -134,9 +135,9 @@ fun SessionsPage(
                         if (warmAccounts.isNotEmpty()) {
                             Surface(
                                 onClick = onCloseAllWarmTabs,
-                                shape = CircleShape,
+                                shape = RectangleShape,
                                 color = MuseColors.Yellow,
-                                border = BorderStroke(1.5.dp, MuseColors.Ink)
+                                border = BorderStroke(3.dp, HqColors.Border)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
@@ -146,13 +147,13 @@ fun SessionsPage(
                                     Icon(
                                         imageVector = Icons.Rounded.CleaningServices,
                                         contentDescription = null,
-                                        tint = MuseColors.Ink,
+                                        tint = HqColors.OnAccent,
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = "Bebaskan",
+                                        text = "BEBASKAN",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = MuseColors.Ink
+                                        color = HqColors.OnAccent
                                     )
                                 }
                             }
@@ -171,7 +172,7 @@ fun SessionsPage(
         if (warmAccounts.isEmpty()) {
             item(key = "no_warm", contentType = "empty") {
                 BentoCard(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(0.dp),
                     containerColor = MuseColors.SurfaceWhite,
                     borderColor = MuseColors.BorderSubtle,
                     shadowElevation = 0.dp
@@ -191,7 +192,7 @@ fun SessionsPage(
                 contentType = { "warm_card" }
             ) { account ->
                 BentoCard(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(0.dp),
                     containerColor = MuseColors.SurfaceWhite,
                     borderColor = account.accentColor,
                     borderWidth = 1.5.dp,
@@ -207,7 +208,7 @@ fun SessionsPage(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(0.dp))
                                 .background(account.accentColor.copy(alpha = 0.16f)),
                             contentAlignment = Alignment.Center
                         ) {
@@ -236,7 +237,7 @@ fun SessionsPage(
 
                         Surface(
                             onClick = { onOpenAccount(account) },
-                            shape = CircleShape,
+                            shape = RectangleShape,
                             color = MuseColors.Teal
                         ) {
                             Box(
@@ -248,7 +249,7 @@ fun SessionsPage(
                                 Icon(
                                     imageVector = Icons.AutoMirrored.Rounded.OpenInNew,
                                     contentDescription = "Buka ${account.label}",
-                                    tint = Color.White,
+                                    tint = HqColors.Text,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }
@@ -256,7 +257,7 @@ fun SessionsPage(
 
                         Surface(
                             onClick = { onCloseWarmTab(account) },
-                            shape = CircleShape,
+                            shape = RectangleShape,
                             color = MuseColors.PinkBg,
                             border = BorderStroke(1.dp, MuseColors.PinkSoft)
                         ) {
@@ -291,7 +292,7 @@ fun SessionsPage(
                     color = MuseColors.Ink
                 )
                 Surface(
-                    shape = CircleShape,
+                    shape = RectangleShape,
                     color = MuseColors.TealBg
                 ) {
                     Text(
@@ -307,7 +308,7 @@ fun SessionsPage(
         if (cookieAccounts.isEmpty()) {
             item(key = "no_cookies", contentType = "empty") {
                 BentoCard(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(0.dp),
                     containerColor = MuseColors.TealBg,
                     borderColor = MuseColors.TealSoft,
                     shadowElevation = 0.dp
@@ -340,7 +341,7 @@ fun SessionsPage(
                 contentType = { "cookie_card" }
             ) { account ->
                 BentoCard(
-                    shape = RoundedCornerShape(22.dp),
+                    shape = RoundedCornerShape(0.dp),
                     containerColor = MuseColors.SurfaceWhite,
                     borderColor = MuseColors.BorderSubtle,
                     shadowElevation = 0.dp
@@ -355,7 +356,7 @@ fun SessionsPage(
                         Box(
                             modifier = Modifier
                                 .size(38.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(0.dp))
                                 .background(MuseColors.TealBg),
                             contentAlignment = Alignment.Center
                         ) {
@@ -386,7 +387,7 @@ fun SessionsPage(
 
                         Surface(
                             onClick = { onResetSession(account) },
-                            shape = CircleShape,
+                            shape = RectangleShape,
                             color = MuseColors.OrangeBg,
                             border = BorderStroke(1.dp, MuseColors.OrangeSoft)
                         ) {
@@ -415,7 +416,7 @@ fun SessionsPage(
 
         item(key = "isolation_badge", contentType = "footer_info") {
             BentoCard(
-                shape = RoundedCornerShape(22.dp),
+                shape = RoundedCornerShape(0.dp),
                 containerColor = MuseColors.TealBg,
                 borderColor = MuseColors.TealSoft,
                 shadowElevation = 0.dp

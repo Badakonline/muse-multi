@@ -2,161 +2,226 @@ package com.museai.container.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Typography
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.museai.container.R
 
 /**
- * Palet Neo-Bento Editorial terinspirasi monitor.gtplabs.id:
- * Canvas Cream (#FAF4DF), Ink (#1B1B1F), Teal (#2A7566),
- * Yellow (#F6B531), Pink (#F4768B), Lavender (#AFAAF5), Orange (#F59A5B).
+ * Bahasa desain HQ 8-bit retro-terminal, dark-only.
+ * Token disalin apa adanya dari inspeksi HQ: radius 0, tanpa gradien, tanpa blur,
+ * border hitam tebal + bayangan keras (hard shadow) tanpa blur.
  */
-object MuseColors {
-    val CanvasBg = Color(0xFFFAF4DF)
-    val SurfaceWhite = Color(0xFFFFFFFF)
-    val SurfaceSand = Color(0xFFEFE7CB)
-    val Ink = Color(0xFF1B1B1F)
-
-    val TextPrimary = Color(0xFF1B1B1F)
-    val TextSecondary = Color(0xFF46443C)
-    val TextMuted = Color(0xFF5E5A4D)
-
-    val Teal = Color(0xFF2A7566)
-    val TealDeep = Color(0xFF1F5E52)
-    val TealSoft = Color(0xFFBFE3D8)
-    val TealBg = Color(0xFFE6F4EF)
-    val TealInk = Color(0xFF14493F)
-
-    val Yellow = Color(0xFFF6B531)
-    val YellowSoft = Color(0xFFFFE08A)
-    val YellowBg = Color(0xFFFFF6D4)
-    val YellowInk = Color(0xFF5C3D00)
-
-    val Pink = Color(0xFFF4768B)
-    val PinkSoft = Color(0xFFFFC9D2)
-    val PinkBg = Color(0xFFFFEDEF)
-    val PinkDeep = Color(0xFFA3203E)
-
-    val Lavender = Color(0xFFAFAAF5)
-    val LavenderSoft = Color(0xFFD5D2FF)
-    val LavenderBg = Color(0xFFEEEDFF)
-    val LavenderDeep = Color(0xFF4F49C4)
-
-    val Orange = Color(0xFFF59A5B)
-    val OrangeSoft = Color(0xFFFFD2AE)
-    val OrangeBg = Color(0xFFFFEBDB)
-    val OrangeInk = Color(0xFF6E3300)
-
-    val BorderSubtle = Color(0x1F1B1B1F)
-    val BorderStrong = Color(0x381B1B1F)
-
-    // Dark workspace tokens for WebView screen (muse.ai)
-    val ObsidianBg = Color(0xFF060A07)
-    val SurfaceGlass = Color(0xEB1B1B1F)
-    val SurfaceElevated = Color(0xFF141816)
-    val MintPrimary = Color(0xFF7BF1A8)
-    val MintBright = Color(0xFFA3F7BE)
-    val InkOnMint = Color(0xFF06110A)
-    val WorkspaceTextPrimary = Color(0xFFF7F7F5)
-    val WorkspaceTextSecondary = Color(0xFFB7C0B9)
-    val WorkspaceTextMuted = Color(0xFF8A948D)
-    val WorkspaceBorder = Color(0x33FFFFFF)
-
-    val StatusActive = Teal
-    val StatusNew = Yellow
-    val DangerRed = Color(0xFFE5506A)
-    val DangerInk = Color(0xFF8F1530)
+object HqColors {
+    val Bg = Color(0xFF161009)
+    val Card = Color(0xFF221709)
+    val Card2 = Color(0xFF2B1D0B)
+    val Text = Color(0xFFF3E9D2)
+    val TextDim = Color(0xFFA08B6D)
+    val Border = Color(0xFF000000)
+    val Tan = Color(0xFFE0C48F)
+    val Claude = Color(0xFFD97757)
+    val Green = Color(0xFF9EC49A)
+    val Red = Color(0xFFE0654F)
+    val Field = Color(0xFF17100A)
+    val Rail = Color(0xFF1D130A)
+    val OnAccent = Color(0xFF000000)
 }
 
-private val MuseLightColorScheme = lightColorScheme(
-    primary = MuseColors.Teal,
-    onPrimary = Color.White,
-    primaryContainer = MuseColors.TealBg,
-    onPrimaryContainer = MuseColors.TealInk,
-    secondary = MuseColors.Yellow,
-    onSecondary = MuseColors.Ink,
-    background = MuseColors.CanvasBg,
-    onBackground = MuseColors.Ink,
-    surface = MuseColors.SurfaceWhite,
-    onSurface = MuseColors.Ink,
-    surfaceVariant = MuseColors.SurfaceSand,
-    onSurfaceVariant = MuseColors.TextSecondary,
-    outline = MuseColors.BorderSubtle,
-    error = MuseColors.DangerRed,
-    onError = Color.White
+/**
+ * Nama token lama dipertahankan supaya seluruh layar tetap terkompilasi,
+ * nilainya sekarang menunjuk palet HQ. Jangan tambah warna baru di luar HqColors.
+ */
+object MuseColors {
+    val CanvasBg = HqColors.Bg
+    val SurfaceWhite = HqColors.Card
+    val SurfaceSand = HqColors.Card2
+    val Ink = HqColors.Text
+
+    val TextPrimary = HqColors.Text
+    val TextSecondary = HqColors.TextDim
+    val TextMuted = HqColors.TextDim
+
+    val Teal = HqColors.Tan
+    val TealDeep = HqColors.Tan
+    val TealSoft = HqColors.Card2
+    val TealBg = HqColors.Rail
+    val TealInk = HqColors.TextDim
+
+    val Yellow = HqColors.Claude
+    val YellowSoft = HqColors.Card2
+    val YellowBg = HqColors.Rail
+    val YellowInk = HqColors.Text
+
+    val Pink = HqColors.Red
+    val PinkSoft = HqColors.Card2
+    val PinkBg = HqColors.Rail
+    val PinkDeep = HqColors.Red
+
+    val Lavender = HqColors.Tan
+    val LavenderSoft = HqColors.Card2
+    val LavenderBg = HqColors.Rail
+    val LavenderDeep = HqColors.TextDim
+
+    val Orange = HqColors.Claude
+    val OrangeSoft = HqColors.Card2
+    val OrangeBg = HqColors.Rail
+    val OrangeInk = HqColors.OnAccent
+
+    val BorderSubtle = HqColors.Border
+    val BorderStrong = HqColors.Border
+
+    // Chrome WebView muse.ai tetap gelap, dipetakan ke token HQ.
+    val ObsidianBg = HqColors.Bg
+    val SurfaceGlass = HqColors.Card
+    val SurfaceElevated = HqColors.Card2
+    val MintPrimary = HqColors.Green
+    val MintBright = HqColors.Green
+    val InkOnMint = HqColors.OnAccent
+    val WorkspaceTextPrimary = HqColors.Text
+    val WorkspaceTextSecondary = HqColors.TextDim
+    val WorkspaceTextMuted = HqColors.TextDim
+    val WorkspaceBorder = HqColors.Border
+
+    val StatusActive = HqColors.Green
+    val StatusNew = HqColors.Claude
+    val DangerRed = HqColors.Red
+    val DangerInk = HqColors.OnAccent
+}
+
+val HqPixel = FontFamily(Font(R.font.press_start_2p))
+val HqMono = FontFamily(Font(R.font.vt323))
+
+private val HqDarkColorScheme = darkColorScheme(
+    primary = HqColors.Claude,
+    onPrimary = HqColors.OnAccent,
+    primaryContainer = HqColors.Card2,
+    onPrimaryContainer = HqColors.Text,
+    secondary = HqColors.Tan,
+    onSecondary = HqColors.OnAccent,
+    secondaryContainer = HqColors.Card2,
+    onSecondaryContainer = HqColors.Text,
+    tertiary = HqColors.Green,
+    onTertiary = HqColors.OnAccent,
+    background = HqColors.Bg,
+    onBackground = HqColors.Text,
+    surface = HqColors.Card,
+    onSurface = HqColors.Text,
+    surfaceVariant = HqColors.Card2,
+    onSurfaceVariant = HqColors.TextDim,
+    surfaceContainer = HqColors.Card,
+    surfaceContainerHigh = HqColors.Card2,
+    surfaceContainerLow = HqColors.Rail,
+    outline = HqColors.Border,
+    outlineVariant = HqColors.Border,
+    error = HqColors.Red,
+    onError = HqColors.OnAccent,
+    scrim = Color.Black
 )
 
-val MuseTypography = Typography(
+/**
+ * Angka & body memakai VT323 (glyph-nya kecil, jadi ukuran dinaikkan),
+ * judul, label, angka besar, dan tombol memakai Press Start 2P kapital 7-13sp.
+ */
+val HqTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 32.sp,
-        lineHeight = 36.sp,
-        letterSpacing = (-0.8).sp,
-        fontFeatureSettings = "tnum"
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 20.sp,
+        lineHeight = 26.sp
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
-        lineHeight = 27.sp,
-        letterSpacing = (-0.4).sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 22.sp,
-        fontFeatureSettings = "tnum"
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontFeatureSettings = "tnum"
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
         lineHeight = 20.sp
     ),
+    titleLarge = TextStyle(
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 20.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.sp,
+        lineHeight = 17.sp
+    ),
+    titleSmall = TextStyle(
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 9.sp,
+        lineHeight = 14.sp
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = HqMono,
+        fontWeight = FontWeight.Normal,
+        fontSize = 19.sp,
+        lineHeight = 23.sp
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = HqMono,
+        fontWeight = FontWeight.Normal,
+        fontSize = 17.sp,
+        lineHeight = 21.sp
+    ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        fontFeatureSettings = "tnum"
+        fontFamily = HqMono,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 19.sp
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 13.sp,
-        lineHeight = 18.sp
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 9.sp,
+        lineHeight = 14.sp
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        fontFeatureSettings = "tnum"
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 7.sp,
+        lineHeight = 12.sp
+    ),
+    labelSmall = TextStyle(
+        fontFamily = HqPixel,
+        fontWeight = FontWeight.Normal,
+        fontSize = 7.sp,
+        lineHeight = 11.sp
     )
+)
+
+val HqShapes = Shapes(
+    extraSmall = RoundedCornerShape(0.dp),
+    small = RoundedCornerShape(0.dp),
+    medium = RoundedCornerShape(0.dp),
+    large = RoundedCornerShape(0.dp),
+    extraLarge = RoundedCornerShape(0.dp)
 )
 
 @Composable
@@ -164,8 +229,9 @@ fun MuseVaultTheme(
     content: @Composable () -> Unit
 ) {
     MaterialTheme(
-        colorScheme = MuseLightColorScheme,
-        typography = MuseTypography,
+        colorScheme = HqDarkColorScheme,
+        typography = HqTypography,
+        shapes = HqShapes,
         content = content
     )
 }
@@ -178,40 +244,88 @@ fun MonitorCanvasBackground(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(MuseColors.CanvasBg),
+            .background(HqColors.Bg),
+        content = content
+    )
+}
+
+/**
+ * Kartu HQ: kotak, border hitam 3dp, bayangan keras 6x6 tanpa blur.
+ * `shadowElevation` dibaca sebagai besar geseran bayangan, bukan blur.
+ */
+@Composable
+fun BentoCard(
+    modifier: Modifier = Modifier,
+    shape: Shape = RoundedCornerShape(0.dp),
+    containerColor: Color = HqColors.Card,
+    borderColor: Color = HqColors.Border,
+    borderWidth: Dp = 3.dp,
+    shadowElevation: Dp = 6.dp,
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit
+) {
+    HqCard(
+        modifier = modifier,
+        color = containerColor,
+        borderColor = borderColor,
+        borderWidth = borderWidth,
+        shadow = shadowElevation,
+        onClick = onClick,
         content = content
     )
 }
 
 @Composable
-fun BentoCard(
+fun HqCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(24.dp),
-    containerColor: Color = MuseColors.SurfaceWhite,
-    borderColor: Color = MuseColors.BorderSubtle,
-    borderWidth: Dp = 1.dp,
-    shadowElevation: Dp = 2.dp,
+    color: Color = HqColors.Card,
+    borderColor: Color = HqColors.Border,
+    borderWidth: Dp = 3.dp,
+    shadow: Dp = 6.dp,
     onClick: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier,
-            shape = shape,
-            color = containerColor,
-            border = BorderStroke(borderWidth, borderColor),
-            shadowElevation = shadowElevation,
-            content = content
+    Box(
+        modifier = modifier.padding(end = shadow, bottom = shadow)
+    ) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(x = shadow, y = shadow)
+                .background(borderColor)
         )
-    } else {
-        Surface(
-            modifier = modifier,
-            shape = shape,
-            color = containerColor,
-            border = BorderStroke(borderWidth, borderColor),
-            shadowElevation = shadowElevation,
-            content = content
+        val body = Modifier
+            .fillMaxWidth()
+            .background(color)
+            .border(borderWidth, borderColor)
+        if (onClick != null) {
+            Box(modifier = body.clickable(onClick = onClick)) { content() }
+        } else {
+            Box(modifier = body) { content() }
+        }
+    }
+}
+
+@Composable
+fun HqFlatCard(
+    modifier: Modifier = Modifier,
+    color: Color = HqColors.Card2,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box(modifier = modifier.padding(end = 4.dp, bottom = 4.dp)) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(x = 4.dp, y = 4.dp)
+                .background(HqColors.Border)
         )
+        val body = Modifier
+            .fillMaxWidth()
+            .background(color)
+            .border(2.dp, HqColors.Border)
+        Box(modifier = if (onClick != null) body.clickable(onClick = onClick) else body) {
+            Column(content = content)
+        }
     }
 }

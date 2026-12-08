@@ -1,5 +1,7 @@
 package com.museai.container.ui
 
+import androidx.compose.ui.graphics.RectangleShape
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -22,7 +24,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Language
@@ -194,7 +195,7 @@ private fun HeaderMetaPill(
 ) {
     Surface(
         modifier = modifier,
-        shape = CircleShape,
+        shape = RectangleShape,
         color = MuseColors.SurfaceWhite,
         border = BorderStroke(1.dp, MuseColors.BorderSubtle)
     ) {
@@ -212,7 +213,7 @@ private fun HeaderMetaPill(
                 maxLines = 1
             )
             Surface(
-                shape = CircleShape,
+                shape = RectangleShape,
                 color = valueBg
             ) {
                 Text(
@@ -246,7 +247,7 @@ private fun HeroSessionSummaryCard(
     val activePercent = (activeRatio * 100f).toInt()
 
     BentoCard(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(0.dp),
         containerColor = MuseColors.YellowBg,
         borderColor = MuseColors.YellowSoft,
         borderWidth = 1.dp,
@@ -255,14 +256,14 @@ private fun HeroSessionSummaryCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
+                .clip(RoundedCornerShape(0.dp))
         ) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 34.dp, y = (-42).dp)
                     .size(135.dp)
-                    .clip(CircleShape)
+                    .clip(RectangleShape)
                     .background(MuseColors.YellowSoft.copy(alpha = 0.72f))
             )
 
@@ -283,7 +284,7 @@ private fun HeroSessionSummaryCard(
                         color = MuseColors.Ink
                     )
                     Surface(
-                        shape = CircleShape,
+                        shape = RectangleShape,
                         color = MuseColors.Ink
                     ) {
                         Text(
@@ -311,32 +312,24 @@ private fun HeroSessionSummaryCard(
                             val arcSize = Size(diameter, diameter)
 
                             drawArc(
-                                color = Color.White.copy(alpha = 0.75f),
+                                color = HqColors.Field,
                                 startAngle = 135f,
                                 sweepAngle = 270f,
                                 useCenter = false,
                                 topLeft = topLeft,
                                 size = arcSize,
-                                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                                style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
                             )
 
                             if (animatedRatio > 0f) {
                                 drawArc(
-                                    brush = Brush.sweepGradient(
-                                        colors = listOf(
-                                            MuseColors.Teal,
-                                            MuseColors.LavenderDeep,
-                                            MuseColors.Pink,
-                                            MuseColors.Orange,
-                                            MuseColors.Teal
-                                        )
-                                    ),
+                                    color = HqColors.Claude,
                                     startAngle = 135f,
                                     sweepAngle = 270f * animatedRatio,
                                     useCenter = false,
                                     topLeft = topLeft,
                                     size = arcSize,
-                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
                                 )
                             }
                         }
@@ -440,7 +433,7 @@ private fun HeroMiniPillCard(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(0.dp),
         color = containerColor,
         border = BorderStroke(1.dp, borderColor)
     ) {
@@ -474,7 +467,7 @@ private fun HeroActivityAndDistributionCard(
     val weekTotal = remember(dailyActivity) { dailyActivity.sumOf { it.count } }
 
     BentoCard(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(0.dp),
         containerColor = MuseColors.Teal,
         borderColor = MuseColors.TealDeep,
         borderWidth = 1.dp,
@@ -495,16 +488,16 @@ private fun HeroActivityAndDistributionCard(
                     Text(
                         text = "Aktivitas Sesi 7 Hari",
                         style = MaterialTheme.typography.titleMedium,
-                        color = Color.White
+                        color = HqColors.Text
                     )
                     Text(
                         text = "Distribusi pembukaan profil & tren harian",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color(0xFFD5EFE7)
+                        color = HqColors.Green
                     )
                 }
                 Surface(
-                    shape = CircleShape,
+                    shape = RectangleShape,
                     color = MuseColors.YellowSoft
                 ) {
                     Text(
@@ -521,7 +514,7 @@ private fun HeroActivityAndDistributionCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(10.dp)
-                        .clip(CircleShape)
+                        .clip(RectangleShape)
                         .background(MuseColors.TealDeep),
                     horizontalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
@@ -556,8 +549,8 @@ private fun HeroActivityAndDistributionCard(
                     ) {
                         accounts.take(6).forEach { acc ->
                             Surface(
-                                shape = CircleShape,
-                                color = Color.White.copy(alpha = 0.14f)
+                                shape = RectangleShape,
+                                color = HqColors.Card2
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -567,13 +560,13 @@ private fun HeroActivityAndDistributionCard(
                                     Box(
                                         modifier = Modifier
                                             .size(7.dp)
-                                            .clip(CircleShape)
+                                            .clip(RectangleShape)
                                             .background(acc.accentColor)
                                     )
                                     Text(
                                         text = "${acc.label} (${acc.openCount}x)",
                                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
-                                        color = Color.White,
+                                        color = HqColors.Text,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
@@ -603,7 +596,7 @@ private fun ActivitySparklineBars(dailyActivity: List<DailyActivityPoint>) {
     )
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(0.dp),
         color = MuseColors.SurfaceWhite,
         border = BorderStroke(1.dp, MuseColors.BorderSubtle)
     ) {
@@ -645,7 +638,7 @@ private fun ActivitySparklineBars(dailyActivity: List<DailyActivityPoint>) {
                             modifier = Modifier
                                 .fillMaxWidth(0.56f)
                                 .fillMaxHeight(animatedHeight)
-                                .clip(RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 3.dp, bottomEnd = 3.dp))
+                                .clip(RoundedCornerShape(0.dp))
                                 .background(barColor)
                         )
                     }
@@ -802,7 +795,7 @@ private fun TelemetryTile(
 
     BentoCard(
         modifier = modifier,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(0.dp),
         containerColor = containerColor,
         borderColor = borderColor,
         borderWidth = 1.dp,
@@ -832,8 +825,8 @@ private fun TelemetryTile(
                 Box(
                     modifier = Modifier
                         .size(26.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(Color.White.copy(alpha = 0.85f)),
+                        .clip(RoundedCornerShape(0.dp))
+                        .background(HqColors.Field),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -860,14 +853,14 @@ private fun TelemetryTile(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(6.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.78f))
+                    .clip(RectangleShape)
+                    .background(HqColors.Field)
             ) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(animatedProgress)
                         .fillMaxHeight()
-                        .clip(CircleShape)
+                        .clip(RectangleShape)
                         .background(barColor)
                 )
             }
@@ -896,7 +889,7 @@ private fun AccountOpsSummaryCard(
     val accountsWithTasks = remember(accounts) { accounts.filter { it.scheduledTasks.isNotEmpty() } }
 
     BentoCard(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(0.dp),
         containerColor = MuseColors.SurfaceWhite,
         borderColor = MuseColors.BorderSubtle,
         borderWidth = 1.dp,
@@ -926,12 +919,18 @@ private fun AccountOpsSummaryCard(
                     )
                 }
                 if (expiredCount > 0) {
-                    Surface(shape = CircleShape, color = MuseColors.DangerRed.copy(alpha = 0.14f)) {
+                    Surface(
+                        shape = RectangleShape,
+                        color = HqColors.Rail,
+                        border = BorderStroke(2.dp, HqColors.Border)
+                    ) {
                         Text(
-                            text = "$expiredCount expired",
+                            text = "${expiredCount} EXP",
                             style = MaterialTheme.typography.labelMedium,
-                            color = MuseColors.DangerInk,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            color = HqColors.Red,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -979,8 +978,8 @@ private fun AccountOpsSummaryCard(
             } else {
                 accountsWithTasks.forEach { account ->
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MuseColors.CanvasBg.copy(alpha = 0.7f),
+                        shape = RoundedCornerShape(0.dp),
+                        color = HqColors.Field,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -996,7 +995,7 @@ private fun AccountOpsSummaryCard(
                                 Box(
                                     modifier = Modifier
                                         .size(8.dp)
-                                        .clip(CircleShape)
+                                        .clip(RectangleShape)
                                         .background(account.accentColor)
                                 )
                                 Text(
@@ -1006,7 +1005,7 @@ private fun AccountOpsSummaryCard(
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Surface(shape = CircleShape, color = MuseColors.TealBg) {
+                                Surface(shape = RectangleShape, color = MuseColors.TealBg) {
                                     Text(
                                         text = "${account.scheduledTasks.size}",
                                         style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp),
@@ -1023,7 +1022,7 @@ private fun AccountOpsSummaryCard(
                                     Box(
                                         modifier = Modifier
                                             .size(4.dp)
-                                            .clip(CircleShape)
+                                            .clip(RectangleShape)
                                             .background(MuseColors.TextMuted)
                                     )
                                     Text(
@@ -1050,7 +1049,7 @@ private fun AccountQuotaSummaryCard(
     val syncedAccounts = remember(accounts) { accounts.filter { it.usageQuota != null } }
 
     BentoCard(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(0.dp),
         containerColor = MuseColors.SurfaceWhite,
         borderColor = MuseColors.BorderSubtle,
         borderWidth = 1.dp,
@@ -1080,7 +1079,7 @@ private fun AccountQuotaSummaryCard(
                     )
                 }
                 Surface(
-                    shape = CircleShape,
+                    shape = RectangleShape,
                     color = MuseColors.TealBg
                 ) {
                     Text(
@@ -1102,8 +1101,8 @@ private fun AccountQuotaSummaryCard(
                 syncedAccounts.forEach { account ->
                     val quota = account.usageQuota ?: return@forEach
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MuseColors.CanvasBg.copy(alpha = 0.7f),
+                        shape = RoundedCornerShape(0.dp),
+                        color = HqColors.Field,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -1147,7 +1146,7 @@ private fun AccountQuotaSummaryCard(
                             }
                             Text(
                                 text = "$weeklySummary  |  $extraSummary",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                style = MaterialTheme.typography.bodySmall,
                                 color = MuseColors.TextSecondary,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis

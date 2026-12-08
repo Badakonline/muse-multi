@@ -1,5 +1,7 @@
 package com.museai.container.ui
 
+import androidx.compose.ui.graphics.RectangleShape
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
@@ -58,7 +59,7 @@ fun AddAccountSheet(
         sheetState = sheetState,
         containerColor = MuseColors.CanvasBg,
         contentColor = MuseColors.Ink,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        shape = RoundedCornerShape(0.dp)
     ) {
         Column(
             modifier = Modifier
@@ -87,7 +88,7 @@ fun AddAccountSheet(
                 singleLine = true,
                 label = { Text("Nama / Label Akun") },
                 placeholder = { Text("Contoh: Muse 1, Studio A", color = MuseColors.TextMuted) },
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(0.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MuseColors.Teal,
                     unfocusedBorderColor = MuseColors.BorderStrong,
@@ -118,12 +119,12 @@ fun AddAccountSheet(
                         Box(
                             modifier = Modifier
                                 .size(44.dp)
-                                .clip(CircleShape)
+                                .clip(RectangleShape)
                                 .background(preset.color.copy(alpha = if (isSelected) 0.28f else 0.16f))
                                 .border(
                                     width = if (isSelected) 2.5.dp else 1.dp,
                                     color = if (isSelected) MuseColors.Ink else MuseColors.BorderSubtle,
-                                    shape = CircleShape
+                                    shape = RectangleShape
                                 )
                                 .clickable(role = Role.RadioButton) {
                                     selectedAccent = preset
@@ -141,7 +142,7 @@ fun AddAccountSheet(
                                 Box(
                                     modifier = Modifier
                                         .size(16.dp)
-                                        .clip(CircleShape)
+                                        .clip(RectangleShape)
                                         .background(preset.color)
                                 )
                             }
@@ -151,7 +152,7 @@ fun AddAccountSheet(
             }
 
             Surface(
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(0.dp),
                 color = MuseColors.TealBg,
                 border = BorderStroke(1.dp, MuseColors.TealSoft)
             ) {
@@ -182,7 +183,7 @@ fun AddAccountSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
-                shape = CircleShape,
+                shape = RectangleShape,
                 border = BorderStroke(2.dp, MuseColors.Ink),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MuseColors.Yellow,
