@@ -270,7 +270,7 @@ private fun HeroSessionSummaryCard(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(18.dp),
+                    .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Row(
@@ -817,7 +817,7 @@ private fun TelemetryTile(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 8.sp),
-                    color = accentColor,
+                    color = HqColors.TextDim,
                     maxLines = 1,
                     softWrap = false,
                     modifier = Modifier.weight(1f)

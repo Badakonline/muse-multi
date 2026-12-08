@@ -227,7 +227,7 @@ fun HqButton(
             modifier = Modifier
                 .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
                 .offset(x = lift, y = lift)
-                .height(40.dp)
+                .height(44.dp)
                 .background(if (enabled) bg else HqColors.Field)
                 .border(3.dp, HqColors.Border)
                 .clickable(

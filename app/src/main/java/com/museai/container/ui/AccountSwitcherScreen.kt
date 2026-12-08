@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -336,21 +337,23 @@ private fun AccountsPage(
                 )
             }
         } else {
-            items(
+            itemsIndexed(
                 items = filteredAccounts,
-                key = { it.id },
-                contentType = { "account_card" }
-            ) { account ->
-                AccountProfileCard(
-                    account = account,
-                    isWarmInRam = account.id in warmAccountIds,
-                    hasSavedCookie = account.id in cookieAccountIds,
-                    maxOpens = maxOpens,
-                    onOpen = { onOpenAccount(account) },
-                    onRename = { onRename(account) },
-                    onReset = { onReset(account) },
-                    onDelete = { onDelete(account) }
-                )
+                key = { _, account -> account.id },
+                contentType = { _, _ -> "account_card" }
+            ) { index, account ->
+                HqEnter(index = index) {
+                    AccountProfileCard(
+                        account = account,
+                        isWarmInRam = account.id in warmAccountIds,
+                        hasSavedCookie = account.id in cookieAccountIds,
+                        maxOpens = maxOpens,
+                        onOpen = { onOpenAccount(account) },
+                        onRename = { onRename(account) },
+                        onReset = { onReset(account) },
+                        onDelete = { onDelete(account) }
+                    )
+                }
             }
 
             item(key = "accounts_footer", contentType = "footer") {
@@ -1025,8 +1028,8 @@ private fun AccountProfileCard(
                     ) {
                         Row(
                             modifier = Modifier
-                                .height(36.dp)
-                                .padding(horizontal = 14.dp),
+                                .height(44.dp)
+                                .padding(horizontal = 16.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
@@ -1164,6 +1167,11 @@ private fun QuotaBarRow(
     barColor: Color
 ) {
     val clamped = percent.coerceIn(0, 100)
+    val animatedPercent by androidx.compose.animation.core.animateIntAsState(
+        targetValue = clamped,
+        animationSpec = androidx.compose.animation.core.tween(400),
+        label = "quota_percent"
+    )
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -1178,7 +1186,7 @@ private fun QuotaBarRow(
                 softWrap = false
             )
             Text(
-                text = "$clamped%",
+                text = "$animatedPercent%",
                 style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
                 color = HqColors.Tan,
                 maxLines = 1,

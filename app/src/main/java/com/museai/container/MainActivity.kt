@@ -16,11 +16,16 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.lifecycleScope
 import com.museai.container.ui.AccountFilter
@@ -29,6 +34,7 @@ import com.museai.container.ui.AccountSwitcherScreen
 import com.museai.container.ui.AddAccountSheet
 import com.museai.container.ui.DailyActivityPoint
 import com.museai.container.ui.HomeTab
+import com.museai.container.ui.HqBootSplash
 import com.museai.container.ui.HomeTelemetry
 import com.museai.container.ui.MuseAccount
 import com.museai.container.ui.MuseUsageQuota
@@ -98,6 +104,8 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             MuseVaultTheme {
+                var bootVisible by remember { mutableStateOf(true) }
+                Box(modifier = Modifier.fillMaxSize()) {
                 val activeAccount = accounts.firstOrNull { it.id == activeAccountId }
 
                 LaunchedEffect(activeAccountId, selectedHomeTab) {
@@ -213,6 +221,11 @@ class MainActivity : ComponentActivity() {
                         onWebAction = { testId ->
                             webViewManager.triggerWebAction(activeAccount.id, testId)
                         }
+                    )
+                }
+                    HqBootSplash(
+                        visible = bootVisible,
+                        onFinished = { bootVisible = false }
                     )
                 }
             }

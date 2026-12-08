@@ -98,6 +98,7 @@ class HqScreenshotTest {
     }
 
     private fun shot(name: String) {
+        compose.mainClock.advanceTimeBy(1_500L)
         compose.waitForIdle()
         val view = compose.activity.window.decorView
         val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
