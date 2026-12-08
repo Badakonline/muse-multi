@@ -37,6 +37,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            applicationIdSuffix = ".hq8"
+            versionNameSuffix = "-hq8"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

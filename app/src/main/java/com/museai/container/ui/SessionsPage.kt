@@ -151,7 +151,7 @@ fun SessionsPage(
                                         modifier = Modifier.size(14.dp)
                                     )
                                     Text(
-                                        text = "BEBASKAN",
+                                        text = "BEBAS",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = HqColors.OnAccent
                                     )

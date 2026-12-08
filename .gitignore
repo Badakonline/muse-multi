@@ -2,3 +2,6 @@
 local.properties
 build/
 .gradle/
+evidence/
+*.log
+local.properties

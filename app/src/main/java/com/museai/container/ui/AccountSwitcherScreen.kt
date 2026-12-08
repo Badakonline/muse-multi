@@ -278,7 +278,7 @@ private fun AccountsPage(
             start = 16.dp,
             end = 16.dp,
             top = 12.dp,
-            bottom = 112.dp
+            bottom = 96.dp
         ),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -352,6 +352,53 @@ private fun AccountsPage(
                     onDelete = { onDelete(account) }
                 )
             }
+
+            item(key = "accounts_footer", contentType = "footer") {
+                AccountsFooterCard(
+                    accountsCount = accounts.size,
+                    warmCount = warmAccountIds.size,
+                    cookieCount = cookieAccountIds.size,
+                    onAddClick = onAddAccountClick
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountsFooterCard(
+    accountsCount: Int,
+    warmCount: Int,
+    cookieCount: Int,
+    onAddClick: () -> Unit
+) {
+    HqFlatCard(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            HqLabel(text = "Status cepat", color = HqColors.Tan, size = 7)
+            HqBody(
+                text = "$accountsCount profil • $cookieCount login tersimpan • $warmCount tab hangat di RAM",
+                color = HqColors.Text,
+                size = 16,
+                maxLines = 2
+            )
+            HqBody(
+                text = "Ketuk kartu untuk membuka akun. Tahan tombol titik tiga untuk ganti nama, reset sesi, atau hapus.",
+                color = HqColors.TextDim,
+                size = 15,
+                maxLines = 3
+            )
+            HqButton(
+                text = "Tambah akun",
+                onClick = onAddClick,
+                variant = HqButtonVariant.Secondary,
+                fillWidth = true,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }
@@ -564,23 +611,25 @@ internal fun MonitorHeaderBlock(
 
                     Column(
                         modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = title.uppercase(),
+                                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 11.sp),
+                                color = HqColors.Text,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Clip
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            BlinkingCursor(width = 9.dp, height = 13.dp)
+                        }
+
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(
-                                text = title.uppercase(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                color = HqColors.Text,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            BlinkingCursor(width = 10.dp, height = 15.dp)
-
                             val (statusBg, statusTextColor, statusText) = when {
                                 telemetry.isProbing -> Triple(HqColors.Card2, HqColors.Text, "UJI")
                                 telemetry.museOnline == true -> Triple(HqColors.Rail, HqColors.Green, "Online")
@@ -598,18 +647,18 @@ internal fun MonitorHeaderBlock(
                                     color = statusTextColor,
                                     maxLines = 1,
                                     softWrap = false,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp)
                                 )
                             }
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = HqColors.TextDim,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
                         }
-
-                        Text(
-                            text = subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = HqColors.TextDim,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
-                        )
                     }
 
                     Surface(
@@ -957,13 +1006,13 @@ private fun AccountProfileCard(
 
                         Text(
                             text = if (account.usageQuota == null) {
-                                "muse.ai • ${account.lastOpenedText} • Buka akun utk auto-sync"
+                                "muse.ai • ${account.lastOpenedText} • buka akun untuk auto-sync"
                             } else {
                                 "muse.ai • ${account.lastOpenedText}"
                             },
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                            color = MuseColors.TextMuted,
-                            maxLines = 1,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = HqColors.TextDim,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
                     }
@@ -1071,9 +1120,9 @@ private fun AccountUsageQuotaSection(
                     else -> MuseColors.Teal
                 }
                 val rightLabel = buildString {
-                    append("$weeklyPct% used")
+                    append("$weeklyPct%")
                     if (quota.weeklyResetText.isNotEmpty()) {
-                        append(" • Reset ${quota.weeklyResetText}")
+                        append(" • reset ${quota.weeklyResetText}")
                     }
                 }
                 QuotaBarRow(
@@ -1088,7 +1137,7 @@ private fun AccountUsageQuotaSection(
                 val extraPct = quota.additionalUsedPercent ?: 0
                 val rightLabel = buildString {
                     if (quota.additionalUsedPercent != null) {
-                        append("${quota.additionalUsedPercent}% used")
+                        append("${quota.additionalUsedPercent}%")
                     }
                     if (quota.additionalLeftText.isNotEmpty()) {
                         if (isNotEmpty()) append(" • ")
@@ -1114,41 +1163,39 @@ private fun QuotaBarRow(
     percent: Int,
     barColor: Color
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val clamped = percent.coerceIn(0, 100)
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = title,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
-                color = MuseColors.Ink,
-                maxLines = 1
+                text = title.uppercase(),
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
+                color = HqColors.Text,
+                maxLines = 1,
+                softWrap = false
             )
             Text(
-                text = valueText,
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
-                color = MuseColors.TextSecondary,
+                text = "$clamped%",
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
+                color = HqColors.Tan,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                softWrap = false
             )
         }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(6.dp)
-                .clip(RectangleShape)
-                .background(MuseColors.SurfaceWhite)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth((percent.coerceIn(0, 100) / 100f).coerceAtLeast(if (percent > 0) 0.03f else 0f))
-                    .fillMaxHeight()
-                    .clip(RectangleShape)
-                    .background(barColor)
-            )
-        }
+        Text(
+            text = valueText,
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 15.sp),
+            color = HqColors.TextDim,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        HqSegmentedProgress(
+            filled = ((clamped * 16 + 50) / 100),
+            segmentColor = barColor
+        )
     }
 }
 

@@ -199,6 +199,7 @@ fun HqButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     variant: HqButtonVariant = HqButtonVariant.Primary,
+    fillWidth: Boolean = false,
     leading: (@Composable () -> Unit)? = null
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -224,6 +225,7 @@ fun HqButton(
         )
         Box(
             modifier = Modifier
+                .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
                 .offset(x = lift, y = lift)
                 .height(40.dp)
                 .background(if (enabled) bg else HqColors.Field)

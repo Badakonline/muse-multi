@@ -1130,13 +1130,13 @@ private fun AccountQuotaSummaryCard(
                                 )
                             }
                             val weeklySummary = quota.weeklyUsedPercent?.let { pct ->
-                                val reset = if (quota.weeklyResetText.isNotEmpty()) " (reset ${quota.weeklyResetText})" else ""
-                                "Weekly: $pct% used$reset"
+                                val reset = if (quota.weeklyResetText.isNotEmpty()) " • reset ${quota.weeklyResetText}" else ""
+                                "Weekly $pct%$reset"
                             } ?: "Weekly: -"
                             val extraSummary = buildString {
-                                append("Extra: ")
+                                append("Extra ")
                                 if (quota.additionalUsedPercent != null) {
-                                    append("${quota.additionalUsedPercent}% used")
+                                    append("${quota.additionalUsedPercent}%")
                                 } else {
                                     append("-")
                                 }
@@ -1145,9 +1145,16 @@ private fun AccountQuotaSummaryCard(
                                 }
                             }
                             Text(
-                                text = "$weeklySummary  |  $extraSummary",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MuseColors.TextSecondary,
+                                text = weeklySummary,
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                                color = HqColors.TextDim,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = extraSummary,
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                                color = HqColors.TextDim,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis
                             )

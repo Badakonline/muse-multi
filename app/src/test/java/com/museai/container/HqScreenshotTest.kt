@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.museai.container.ui.AccountFilter
 import com.museai.container.ui.AccountStatus
@@ -128,6 +131,34 @@ class HqScreenshotTest {
             )
         }
         shot("01-akun.png")
+    }
+
+    @Test
+    fun akunDuaProfil() {
+        frame {
+            AccountSwitcherScreen(
+                accounts = accounts.take(2),
+                selectedHomeTab = HomeTab.ACCOUNTS,
+                selectedFilter = AccountFilter.ALL,
+                telemetry = telemetry,
+                dailyActivity = activity,
+                warmAccountIds = setOf("a1"),
+                cookieAccountIds = setOf("a1", "a2"),
+                onHomeTabSelected = {},
+                onFilterSelected = {},
+                onRefreshTelemetry = {},
+                onOpenAccount = {},
+                onAddAccountClick = {},
+                onRenameAccount = { _, _ -> },
+                onResetSession = {},
+                onDeleteAccount = {},
+                onCloseWarmTab = {},
+                onCloseAllWarmTabs = {}
+            )
+        }
+        compose.onRoot().performTouchInput { swipeUp() }
+        compose.waitForIdle()
+        shot("01b-akun-footer.png")
     }
 
     @Test
