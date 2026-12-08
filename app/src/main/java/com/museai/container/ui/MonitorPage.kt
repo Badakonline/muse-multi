@@ -285,13 +285,16 @@ private fun HeroSessionSummaryCard(
                     )
                     Surface(
                         shape = RectangleShape,
-                        color = MuseColors.Ink
+                        color = HqColors.Claude,
+                        border = BorderStroke(2.dp, HqColors.Border)
                     ) {
                         Text(
-                            text = "$activeCount Aktif • $newCount Baru",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MuseColors.CanvasBg,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            text = "${activeCount} AKTIF • ${newCount} BARU",
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 7.sp),
+                            color = HqColors.OnAccent,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -468,9 +471,9 @@ private fun HeroActivityAndDistributionCard(
 
     BentoCard(
         shape = RoundedCornerShape(0.dp),
-        containerColor = MuseColors.Teal,
-        borderColor = MuseColors.TealDeep,
-        borderWidth = 1.dp,
+        containerColor = HqColors.Card,
+        borderColor = HqColors.Border,
+        borderWidth = 3.dp,
         shadowElevation = 0.dp
     ) {
         Column(
@@ -493,7 +496,7 @@ private fun HeroActivityAndDistributionCard(
                     Text(
                         text = "Distribusi pembukaan profil & tren harian",
                         style = MaterialTheme.typography.bodySmall,
-                        color = HqColors.Green
+                        color = HqColors.TextDim
                     )
                 }
                 Surface(
@@ -670,7 +673,7 @@ private fun TelemetryKpiGrid(
             val heapRatio = (telemetry.appHeapUsedMb.toFloat() / telemetry.appHeapMaxMb.coerceAtLeast(1)).coerceIn(0.06f, 1f)
             TelemetryTile(
                 icon = Icons.Rounded.Memory,
-                title = "MEMORI & HEAP",
+                title = "MEMORI",
                 mainValue = "${telemetry.appHeapUsedMb}/${telemetry.appHeapMaxMb} MB",
                 subValue = String.format(
                     Locale.US,
@@ -709,7 +712,7 @@ private fun TelemetryKpiGrid(
             val shortVersion = telemetry.webViewVersion.split(".").take(2).joinToString(".")
             TelemetryTile(
                 icon = Icons.Rounded.Web,
-                title = "ENGINE WEBVIEW",
+                title = "WEBVIEW",
                 mainValue = "v$shortVersion",
                 subValue = if (telemetry.multiProfileSupported) {
                     "Multi-Profile • ${telemetry.warmWebViewCount} RAM"
@@ -744,7 +747,7 @@ private fun TelemetryKpiGrid(
 
             TelemetryTile(
                 icon = Icons.Rounded.Language,
-                title = "PROBE MUSE.AI",
+                title = "PROBE",
                 mainValue = probeLabel,
                 subValue = when {
                     telemetry.isProbing -> "TLS / HEAD check..."
@@ -797,8 +800,8 @@ private fun TelemetryTile(
         modifier = modifier,
         shape = RoundedCornerShape(0.dp),
         containerColor = containerColor,
-        borderColor = borderColor,
-        borderWidth = 1.dp,
+        borderColor = HqColors.Border,
+        borderWidth = 3.dp,
         shadowElevation = 0.dp,
         onClick = onClick
     ) {
@@ -813,13 +816,10 @@ private fun TelemetryTile(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        fontSize = 10.sp,
-                        letterSpacing = 0.5.sp
-                    ),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 8.sp),
                     color = accentColor,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false,
                     modifier = Modifier.weight(1f)
                 )
                 Box(
@@ -840,13 +840,9 @@ private fun TelemetryTile(
 
             Text(
                 text = mainValue,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 18.sp,
-                    fontWeight = FontWeight.ExtraBold
-                ),
-                color = MuseColors.Ink,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp),
+                color = HqColors.Text,
+                maxLines = 2
             )
 
             Box(
@@ -1083,10 +1079,12 @@ private fun AccountQuotaSummaryCard(
                     color = MuseColors.TealBg
                 ) {
                     Text(
-                        text = "${syncedAccounts.size}/${accounts.size} sync",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MuseColors.TealInk,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        text = "${syncedAccounts.size}/${accounts.size}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 7.sp),
+                        color = HqColors.Tan,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                 }
             }

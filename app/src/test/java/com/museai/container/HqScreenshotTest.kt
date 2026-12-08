@@ -175,6 +175,23 @@ class HqScreenshotTest {
     }
 
     @Test
+    fun monitorBawah() {
+        frame {
+            MonitorPage(
+                accounts = accounts,
+                telemetry = telemetry,
+                dailyActivity = activity,
+                onRefreshTelemetry = {}
+            )
+        }
+        repeat(2) {
+            compose.onRoot().performTouchInput { swipeUp() }
+            compose.waitForIdle()
+        }
+        shot("02b-monitor-bawah.png")
+    }
+
+    @Test
     fun sesi() {
         frame {
             SessionsPage(
