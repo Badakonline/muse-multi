@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -304,54 +305,29 @@ private fun HeroSessionSummaryCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Box(
-                        modifier = Modifier.size(90.dp),
-                        contentAlignment = Alignment.Center
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier.width(96.dp)
                     ) {
-                        Canvas(modifier = Modifier.fillMaxSize()) {
-                            val strokeWidth = 10.dp.toPx()
-                            val diameter = size.minDimension - strokeWidth
-                            val topLeft = Offset(strokeWidth / 2f, strokeWidth / 2f)
-                            val arcSize = Size(diameter, diameter)
-
-                            drawArc(
-                                color = HqColors.Field,
-                                startAngle = 135f,
-                                sweepAngle = 270f,
-                                useCenter = false,
-                                topLeft = topLeft,
-                                size = arcSize,
-                                style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-                            )
-
-                            if (animatedRatio > 0f) {
-                                drawArc(
-                                    color = HqColors.Claude,
-                                    startAngle = 135f,
-                                    sweepAngle = 270f * animatedRatio,
-                                    useCenter = false,
-                                    topLeft = topLeft,
-                                    size = arcSize,
-                                    style = Stroke(width = strokeWidth, cap = StrokeCap.Butt)
-                                )
-                            }
-                        }
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = "$activePercent%",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.ExtraBold,
-                                    fontSize = 20.sp
-                                ),
-                                color = MuseColors.Ink
-                            )
-                            Text(
-                                text = "AKTIF",
-                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 9.sp),
-                                color = MuseColors.TextSecondary
-                            )
-                        }
+                        Text(
+                            text = "$activePercent%",
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp),
+                            color = HqColors.Text,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        Text(
+                            text = "AKTIF",
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 8.sp),
+                            color = HqColors.TextDim,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                        HqSegmentedProgress(
+                            filled = ((activePercent.coerceIn(0, 100) * 8 + 50) / 100),
+                            total = 8
+                        )
                     }
 
                     Column(
