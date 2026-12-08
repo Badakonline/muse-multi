@@ -249,9 +249,9 @@ private fun HeroSessionSummaryCard(
 
     BentoCard(
         shape = RoundedCornerShape(0.dp),
-        containerColor = MuseColors.YellowBg,
-        borderColor = MuseColors.YellowSoft,
-        borderWidth = 1.dp,
+        containerColor = HqColors.Card,
+        borderColor = HqColors.Border,
+        borderWidth = 3.dp,
         shadowElevation = 0.dp
     ) {
         Box(
@@ -259,15 +259,6 @@ private fun HeroSessionSummaryCard(
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(0.dp))
         ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 34.dp, y = (-42).dp)
-                    .size(135.dp)
-                    .clip(RectangleShape)
-                    .background(MuseColors.YellowSoft.copy(alpha = 0.72f))
-            )
-
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
