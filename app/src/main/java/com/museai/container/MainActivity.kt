@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private var accounts by mutableStateOf<List<MuseAccount>>(emptyList())
-    private var selectedHomeTab by mutableStateOf(HomeTab.ACCOUNTS)
+    private var selectedHomeTab by mutableStateOf(HomeTab.HUB)
     private var selectedFilter by mutableStateOf(AccountFilter.ALL)
     private var activeAccountId by mutableStateOf<String?>(null)
     private var showAddSheet by mutableStateOf(false)
@@ -111,7 +111,7 @@ class MainActivity : ComponentActivity() {
                 LaunchedEffect(activeAccountId, selectedHomeTab) {
                     configureSystemBars(isHome = activeAccountId == null)
                     if (activeAccountId == null) {
-                        val isTelemetryTab = selectedHomeTab != HomeTab.ACCOUNTS
+                        val isTelemetryTab = selectedHomeTab == HomeTab.MONITOR || selectedHomeTab == HomeTab.SESSIONS
                         refreshTelemetry(probeNetwork = telemetry.museOnline == null, checkCookies = true)
                         if (isTelemetryTab) {
                             while (activeAccountId == null && selectedHomeTab != HomeTab.ACCOUNTS) {

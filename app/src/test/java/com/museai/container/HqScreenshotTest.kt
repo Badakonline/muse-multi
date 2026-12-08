@@ -194,6 +194,33 @@ class HqScreenshotTest {
 
     @Test
     @Config(qualifiers = "w360dp-h804dp-xxhdpi")
+    fun hubHpBoss() {
+        frame {
+            AccountSwitcherScreen(
+                accounts = accounts,
+                selectedHomeTab = HomeTab.HUB,
+                selectedFilter = AccountFilter.ALL,
+                telemetry = telemetry,
+                dailyActivity = activity,
+                warmAccountIds = setOf("a1"),
+                cookieAccountIds = setOf("a1", "a2"),
+                onHomeTabSelected = {},
+                onFilterSelected = {},
+                onRefreshTelemetry = {},
+                onOpenAccount = {},
+                onAddAccountClick = {},
+                onRenameAccount = { _, _ -> },
+                onResetSession = {},
+                onDeleteAccount = {},
+                onCloseWarmTab = {},
+                onCloseAllWarmTabs = {}
+            )
+        }
+        shot("hp-00-hub.png")
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h804dp-xxhdpi")
     fun akunHpBoss() {
         frame {
             AccountSwitcherScreen(

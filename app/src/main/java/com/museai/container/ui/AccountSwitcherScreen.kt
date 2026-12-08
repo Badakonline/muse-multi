@@ -111,6 +111,14 @@ fun AccountSwitcherScreen(
                 label = "home_tab_crossfade"
             ) { tab ->
                 when (tab) {
+                    HomeTab.HUB -> HubPage(
+                        accounts = accounts,
+                        cookieAccountIds = cookieAccountIds,
+                        warmAccountIds = warmAccountIds,
+                        onOpenAccount = onOpenAccount,
+                        onAddAccountClick = onAddAccountClick
+                    )
+
                     HomeTab.ACCOUNTS -> AccountsPage(
                         accounts = accounts,
                         selectedFilter = selectedFilter,
@@ -437,6 +445,7 @@ private fun MobileFloatingNavDock(
             HomeTab.entries.forEach { tab ->
                 val selected = tab == selectedTab
                 val (icon, badgeText) = when (tab) {
+                    HomeTab.HUB -> Icons.Rounded.Hub to "$accountsCount"
                     HomeTab.ACCOUNTS -> Icons.Rounded.Group to "$accountsCount"
                     HomeTab.MONITOR -> Icons.Rounded.QueryStats to when (museOnline) {
                         true -> "OK"
